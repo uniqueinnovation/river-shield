@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiverShield | Bio-Barrier Monitoring</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="icon" type="image/x-icon" href="icoh.png">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+
+:root{
+  --ink:#10252b;
+  --muted:#71848a;
+  --line:#dce8e7;
+  --paper:#f4f8f7;
+  --card:#ffffff;
+  --aqua:#149f9a;
+  --aqua-soft:#e5f6f4;
+  --blue:#4b8fc5;
+  --orange:#d9863e;
+  --red:#d75d58;
+  --green:#25ad78;
+  --shadow:0 10px 35px rgba(20,53,57,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 8% 0%,#e6f7f4 0,transparent 28%),
+    linear-gradient(180deg,#f7faf9 0%,#eef5f3 100%);
+}
+
+/* --- Interactive Top Cover Section with Plus Sign Cursor --- */
+.ocean-cover {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #023e8a 0%, #0077b6 40%, #0096c7 75%, #03045e 100%);
+  box-shadow: 0 8px 30px rgba(2, 62, 138, 0.25);
+  cursor: crosshair;
+}
+
+.ocean-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.cover-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.cover-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  width: fit-content;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.cover-title {
+  font-size: clamp(28px, 4.5vw, 46px);
+  font-weight: 800;
+  margin: 0 0 10px 0;
+  letter-spacing: -1px;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  line-height: 1.1;
+}
+
+.cover-subtitle {
+  font-size: clamp(14px, 1.8vw, 17px);
+  max-width: 650px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  line-height: 1.5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.cover-hint {
+  margin-top: 18px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.wrap{max-width:1160px;margin:auto;padding:28px 22px 34px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:4px 0 24px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  width:43px;height:43px;border-radius:13px;display:grid;place-items:center;
+  background:#dff4f1;color:#087e79;font-size:22px
+}
+h1{font-size:22px;letter-spacing:-.4px;margin:0;font-weight:760}
+.subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+.top-status{
+  display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #bfe4df;
+  background:#f5fffd;border-radius:10px;font-size:12px;font-weight:750;color:#17756f
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#20b979;box-shadow:0 0 0 4px #ddf6ec}
+.hero{
+  padding:30px 32px;border:1px solid var(--line);border-radius:20px;
+  background:rgba(255,255,255,.72);box-shadow:var(--shadow);margin-bottom:17px
+}
+.eyebrow{color:#168e89;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.hero h2{font-size:clamp(28px,4vw,43px);line-height:1.05;max-width:760px;margin:9px 0 11px;letter-spacing:-1.3px}
+.hero p{color:var(--muted);max-width:790px;line-height:1.6;margin:0;font-size:14px}
+.section-title{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;
+  margin:26px 2px 11px
+}
+.section-title h3{font-size:17px;margin:0;letter-spacing:-.3px}
+.section-title span{font-size:10px;color:var(--muted)}
+.grid{display:flex;flex-direction:column;gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+  box-shadow:0 7px 25px rgba(22,55,58,.055);cursor:default;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+.card:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(22,55,58,.10);border-color:#c5dedd}
+.card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.label{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.7px}
+.icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef8f7;font-size:16px}
+.metric-head{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.value{font-size:35px;font-weight:800;letter-spacing:-1.2px}
+.unit{font-size:13px;color:var(--muted);font-weight:650;margin-left:4px}
+.status{font-size:11px;font-weight:800;letter-spacing:.4px}
+.status.good{color:var(--green)}
+.status.warn{color:var(--orange)}
+.status.bad{color:var(--red)}
+.chart-wrap{height:190px;margin-top:4px;position:relative}
+.chart-wrap canvas{width:100%;height:100%;display:block}
+.chart-caption{display:flex;justify-content:space-between;color:#92a0a4;font-size:10px;margin-top:5px}
+.expand-hint{color:#5f797d;font-size:10px;font-weight:700}
+
+/* River surface condition */
+.sea-condition-panel{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(235,250,249,.96),rgba(255,255,255,.92));
+  border:1px solid var(--line);border-radius:20px;padding:21px;
+  box-shadow:var(--shadow);margin-bottom:17px
+}
+.sea-condition-panel:before,.sea-condition-panel:after{
+  content:"";position:absolute;border-radius:50%;pointer-events:none
+}
+.sea-condition-panel:before{
+  width:220px;height:220px;right:-80px;top:-120px;
+  background:radial-gradient(circle,rgba(20,159,154,.14),transparent 68%);
+  animation:seaGlow 5s ease-in-out infinite
+}
+.sea-condition-panel:after{
+  width:300px;height:80px;right:-50px;bottom:-50px;
+  border:1px solid rgba(20,159,154,.12);animation:waveFloat 4s ease-in-out infinite
+}
+.sea-condition-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;position:relative;z-index:2}
+.sea-condition-title{font-size:14px;font-weight:820}
+.sea-condition-subtitle{font-size:10px;color:var(--muted);margin-top:4px}
+.sea-condition-content{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;align-items:center;margin-top:17px;position:relative;z-index:2}
+.sea-state{
+  min-height:145px;border-radius:17px;border:1px solid #dcebea;
+  background:rgba(255,255,255,.72);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;position:relative
+}
+.sea-icon{font-size:46px;line-height:1;filter:drop-shadow(0 7px 10px rgba(20,100,100,.12));animation:seaBob 2.8s ease-in-out infinite}
+.sea-name{font-size:22px;font-weight:850;margin-top:8px;letter-spacing:-.5px}
+.sea-desc{font-size:10px;color:var(--muted);margin-top:3px}
+.sea-wave{
+  position:absolute;left:-5%;right:-5%;bottom:-24px;height:55px;
+  background:rgba(20,159,154,.11);border-radius:48% 52% 0 0/65% 60% 0 0;
+  animation:waveFloat 3s ease-in-out infinite
+}
+.sea-wave.two{bottom:-34px;opacity:.65;animation-delay:1s}
+.sea-output-box{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.sea-output{
+  background:#f8fbfa;border:1px solid #e1ebea;border-radius:15px;padding:16px
+}
+.sea-output .small{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.7px}
+.sea-output .big{font-size:28px;font-weight:850;letter-spacing:-1px;margin-top:7px}
+.sea-output .big small{font-size:12px;color:var(--muted);font-weight:700}
+.sea-output .note{font-size:10px;color:#8a9a9e;margin-top:5px}
+.condition-pill{font-size:10px;font-weight:850;letter-spacing:.6px;padding:7px 10px;border-radius:9px;background:#e5f6f4;color:#137c76}
+@keyframes seaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes waveFloat{0%,100%{transform:translateX(-8px) scaleX(1)}50%{transform:translateX(8px) scaleX(1.05)}}
+@keyframes seaGlow{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+@media(max-width:700px){.sea-condition-content{grid-template-columns:1fr}.sea-output-box{grid-template-columns:1fr 1fr}}
+
+/* Wave power */
+.wave-panel{
+  background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:20px;
+  padding:21px;box-shadow:var(--shadow)
+}
+.wave-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+}
+.wave-stat{
+  background:#f8fbfa;border:1px solid #e1ebea;border-radius:15px;padding:17px
+}
+.wave-stat .small{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.7px}
+.wave-stat .big{font-size:28px;font-weight:820;letter-spacing:-1px;margin-top:7px}
+.wave-stat .big small{font-size:12px;color:var(--muted);font-weight:700}
+.wave-stat .note{font-size:10px;color:#8a9a9e;margin-top:5px}
+
+/* Live readings */
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.live-card{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;
+  box-shadow:0 7px 25px rgba(22,55,58,.045)
+}
+.live-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.live-value{font-size:26px;font-weight:820;margin-top:8px;letter-spacing:-.7px}
+.live-value small{font-size:11px;color:var(--muted);font-weight:700;margin-left:3px}
+.live-time{font-size:9px;color:#9aa8ab;margin-top:5px}
+
+/* Map */
+.map-panel{
+  margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden
+}
+.map-head{padding:20px 22px 15px;display:flex;justify-content:space-between;align-items:end;gap:15px}
+.map-title{font-size:16px;font-weight:820}
+.map-subtitle{font-size:10px;color:var(--muted);margin-top:4px}
+.map-location{
+  font-size:11px;font-weight:750;color:#187b76;background:#eef9f7;
+  border:1px solid #d2ece8;padding:7px 10px;border-radius:9px
+}
+.map-shell{position:relative;width:100%;height:510px;background:#e8f0ed;overflow:hidden}
+#googleMapFrame{width:100%;height:100%;border:0;display:block;position:relative;z-index:1}
+.map-view-toggle{
+  position:absolute;right:18px;top:18px;display:inline-flex;
+  background:rgba(255,255,255,.94);border:1px solid #d8e5e3;
+  border-radius:11px;padding:3px;gap:3px;z-index:5;
+  box-shadow:0 5px 18px rgba(0,0,0,.08);
+}
+.map-view-toggle button{
+  border:0;background:transparent;padding:7px 13px;border-radius:8px;
+  font:inherit;font-size:11px;font-weight:800;color:#536d71;cursor:pointer;
+  transition:all .18s ease;display:flex;align-items:center;gap:5px;outline:none;
+}
+.map-view-toggle button:hover{
+  color:#158f89;background:rgba(20,159,154,.08);
+}
+.map-view-toggle button.active{
+  background:#158f89;color:#fff;box-shadow:0 2px 8px rgba(21,143,137,.28);
+}
+.map-pulse{
+  position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);
+  border-radius:50%;background:#df3e3e;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 16px rgba(223,62,62,.65);
+  pointer-events:none;z-index:4
+}
+.map-pulse:before,.map-pulse:after{
+  content:"";position:absolute;inset:-7px;border:2px solid rgba(223,62,62,.75);
+  border-radius:50%;animation:signal 2.1s ease-out infinite
+}
+.map-pulse:after{animation-delay:1.05s}
+@keyframes signal{
+  0%{transform:scale(.35);opacity:.9}
+  70%{opacity:.22}
+  100%{transform:scale(5.4);opacity:0}
+}
+.map-note{
+  position:absolute;left:18px;bottom:18px;background:rgba(255,255,255,.94);
+  border:1px solid #d8e5e3;border-radius:11px;padding:9px 11px;font-size:10px;
+  color:#536d71;box-shadow:0 5px 18px rgba(0,0,0,.08);z-index:5
+}
+
+/* Flow + battery */
+.lower{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;margin-top:14px}
+.panel{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:var(--shadow)}
+.panel-title{font-size:14px;font-weight:800;margin-bottom:16px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.node{padding:10px 12px;border-radius:11px;background:#f3f8f7;border:1px solid var(--line);font-size:11px;font-weight:750}
+.arrow{color:#159b96;font-size:17px}.barrier{border-color:#a9dcd6;background:#edfaf8;color:#137c76}
+.battery-wrap{display:flex;align-items:center;gap:15px}
+.battery{width:160px;height:56px;border:2px solid #8ca5a9;border-radius:11px;padding:5px;position:relative;background:#f7faf9}
+.battery:after{content:"";position:absolute;right:-9px;top:17px;width:6px;height:20px;border-radius:0 4px 4px 0;background:#8ca5a9}
+.battery-level{height:100%;border-radius:7px;background:linear-gradient(90deg,#25b987,#7bd8b2);transition:width .8s ease;display:flex;align-items:center;justify-content:center;color:#064a38;font-size:14px;font-weight:900}
+.battery-text small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.battery-text strong{font-size:19px}
+
+/* Graph modal */
+.graph-modal{
+  position:fixed;inset:0;background:rgba(10,28,31,.58);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:22px;z-index:20
+}
+.graph-modal.open{display:flex}
+.graph-modal-card{
+  width:min(1100px,96vw);height:min(720px,90vh);background:#fff;border:1px solid #d8e6e4;
+  border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.22);padding:25px;display:flex;flex-direction:column
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.modal-title{font-size:20px;font-weight:800}.modal-value{font-size:14px;color:var(--muted);margin-top:3px}
+.close-btn{
+  border:1px solid var(--line);background:#f5f8f7;color:#456065;width:38px;height:38px;
+  border-radius:11px;font-size:20px;cursor:pointer
+}
+.modal-chart{flex:1;min-height:0;margin-top:15px}.modal-chart canvas{width:100%;height:100%;display:block}
+
+/* Hidden operator button */
+.operator-button{
+  display:block;width:110px;height:28px;margin:26px auto 0;
+  border:0;background:#fff;color:#fff;border-radius:7px;cursor:pointer;
+  box-shadow:none;outline:none
+}
+.operator-button:focus{outline:none}
+
+/* Coordinate dialog */
+.coord-modal{
+  position:fixed;inset:0;background:rgba(10,28,31,.58);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:30
+}
+.coord-modal.open{display:flex}
+.coord-card{
+  width:min(450px,94vw);background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:23px;box-shadow:0 30px 90px rgba(0,0,0,.22)
+}
+.coord-card h4{margin:0;font-size:18px}.coord-card p{font-size:11px;color:var(--muted);line-height:1.5}
+.coord-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.coord-fields label{font-size:10px;color:var(--muted);font-weight:800}
+.coord-fields input{
+  width:100%;margin-top:5px;padding:11px 12px;border:1px solid #d7e5e3;border-radius:10px;
+  font:inherit;font-size:13px;outline:none
+}
+.coord-fields input:focus{border-color:#8fcac4;box-shadow:0 0 0 3px #e6f6f4}
+.coord-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.coord-actions button{
+  border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:inherit;font-size:11px;font-weight:800;cursor:pointer
+}
+.coord-actions .apply{background:#158f89;color:#fff;border-color:#158f89}
+.coord-error{font-size:10px;color:var(--red);margin-top:7px;min-height:14px}
+
+/* About Us Centered Button Styling */
+.about-us-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+  margin-bottom: 15px;
+}
+
+.about-us-btn {
+  background-color: #000000;
+  color: #ffffff;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 10px;
+  display: inline-block;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.about-us-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+/* AI Mode Toggle Button */
+.ai-mode-btn {
+  background: linear-gradient(135deg, #0f766e, #149f9a);
+  color: #ffffff;
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid rgba(20, 159, 154, 0.45);
+  box-shadow: 0 4px 14px rgba(20, 159, 154, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ai-mode-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgba(20, 159, 154, 0.32);
+}
+
+.ai-mode-btn:focus-visible,
+.ai-chat-launcher:focus-visible,
+.ai-chat-close:focus-visible,
+.ai-chat-send:focus-visible,
+.ai-chat-chip:focus-visible,
+.ai-tf-btn:focus-visible,
+.ai-toast-link:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+.ai-mode-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  box-shadow: 0 0 0 3px rgba(37, 173, 120, 0.28), 0 8px 20px rgba(5, 150, 105, 0.32);
+}
+
+.ai-mode-indicator {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* AI Mode Overview Dashboard (hidden unless body.ai-mode) */
+.ai-overview-panel {
+  display: none;
+  background: linear-gradient(135deg, rgba(235, 251, 248, 0.96), rgba(255, 255, 255, 0.96));
+  border: 1px solid #b5e3dd;
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+body.ai-mode .ai-overview-panel {
+  display: block;
+}
+
+.ai-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ai-overview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #0f766e;
+  background: #ddf6f2;
+  border: 1px solid #b3e6de;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.ai-overview-title {
+  font-size: 18px;
+  font-weight: 820;
+  margin: 8px 0 3px;
+  letter-spacing: -0.4px;
+}
+
+.ai-overview-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ai-tf-group {
+  display: inline-flex;
+  background: #eef6f5;
+  border: 1px solid #cfe4e1;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.ai-tf-btn {
+  border: 0;
+  background: transparent;
+  color: #4b676b;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ai-tf-btn.active {
+  background: #149f9a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(20, 159, 154, 0.25);
+}
+
+.ai-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ai-summary-item {
+  background: #ffffff;
+  border: 1px solid #dcebe9;
+  border-radius: 13px;
+  padding: 12px 14px;
+}
+
+.ai-summary-item .k {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.ai-summary-item .v {
+  font-size: 20px;
+  font-weight: 820;
+  margin-top: 4px;
+  letter-spacing: -0.5px;
+}
+
+.ai-summary-item .s {
+  font-size: 10px;
+  color: #5f767a;
+  margin-top: 3px;
+}
+
+.ai-tf-table-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.ai-tf-card {
+  background: #ffffff;
+  border: 1px solid #dcebe9;
+  border-radius: 13px;
+  padding: 12px 13px;
+}
+
+.ai-tf-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ai-tf-card-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ai-tf-card-avg {
+  font-size: 15px;
+  font-weight: 820;
+  color: #0f766e;
+}
+
+.ai-tf-card-meta {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.ai-narrative {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px dashed #a9dcd6;
+  font-size: 12px;
+  color: #214349;
+  line-height: 1.55;
+}
+
+/* AI Reading Right-Side Analysis Boxes (only active in AI Mode) */
+.reading-with-ai {
+  display: block;
+}
+
+.ai-reading-box {
+  display: none;
+}
+
+body.ai-mode .metric-head {
+  align-items: stretch;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+body.ai-mode .metric-reading-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 170px;
+}
+
+body.ai-mode .reading-with-ai {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+body.ai-mode .reading-with-ai .big,
+body.ai-mode .reading-with-ai .live-value {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+body.ai-mode .wave-grid,
+body.ai-mode .live-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+body.ai-mode .ai-reading-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 185px;
+  max-width: 390px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #f5fbfa;
+  border: 1px solid #cce7e3;
+  border-left: 3px solid #149f9a;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+body.ai-mode .ai-reading-box.status-safe {
+  background: #f3fbf7;
+  border-color: #c5ebd8;
+  border-left-color: var(--green);
+}
+
+body.ai-mode .ai-reading-box.status-caution {
+  background: #fff9f2;
+  border-color: #f3d8bc;
+  border-left-color: var(--orange);
+}
+
+body.ai-mode .ai-reading-box.status-danger {
+  background: #fff4f4;
+  border-color: #f3c4c2;
+  border-left-color: var(--red);
+}
+
+.ai-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.ai-pill.safe {
+  background: #dcf7ea;
+  color: #147a4d;
+}
+
+.ai-pill.caution {
+  background: #fdebd8;
+  color: #a95b14;
+}
+
+.ai-pill.danger {
+  background: #fde0df;
+  color: #b1302b;
+}
+
+.ai-limit-text {
+  font-size: 9.5px;
+  font-weight: 750;
+  color: #466166;
+}
+
+.ai-fluct-text {
+  color: #2b474d;
+  font-weight: 600;
+}
+
+.ai-dmy-row {
+  color: #647b80;
+  font-size: 9.5px;
+  border-top: 1px solid rgba(16, 37, 43, 0.07);
+  padding-top: 3px;
+}
+
+/* AI Mode Notification Toast */
+.ai-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(16px);
+  background: #10252b;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 14px 36px rgba(16, 37, 43, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 45;
+}
+
+.ai-toast.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ai-toast-link {
+  border: 0;
+  background: #149f9a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Floating AI Chatbot (Bottom Right Corner Only) */
+.ai-chat-launcher {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 18px;
+  min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0b6e6a, #149f9a);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(13, 110, 106, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-chat-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(13, 110, 106, 0.44);
+}
+
+.ai-chat-launcher[hidden] {
+  display: none;
+}
+
+.ai-chat-window {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  width: min(390px, calc(100vw - 24px));
+  height: min(540px, calc(100vh - 44px));
+  background: #ffffff;
+  border: 1px solid #cce3e0;
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(16, 37, 43, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: aiChatExpand 0.2s ease-out;
+}
+
+.ai-chat-window[hidden] {
+  display: none;
+}
+
+@keyframes aiChatExpand {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ai-chat-head {
+  background: linear-gradient(135deg, #0f766e, #149f9a);
+  color: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-chat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.ai-chat-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.ai-chat-subtitle {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 2px;
+}
+
+.ai-chat-close {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ai-chat-close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.ai-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f6fbfa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-msg {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+  word-wrap: break-word;
+}
+
+.ai-msg.bot {
+  align-self: flex-start;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid #d9ebe9;
+  border-bottom-left-radius: 4px;
+}
+
+.ai-msg.user {
+  align-self: flex-end;
+  background: #149f9a;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-chat-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-top: 1px solid #e6f0ef;
+}
+
+.ai-chat-chip {
+  border: 1px solid #cce3e0;
+  background: #f2faf9;
+  color: #136d68;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.ai-chat-chip:hover {
+  background: #e1f5f2;
+}
+
+.ai-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-top: 1px solid #dce8e7;
+}
+
+.ai-chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #cfe2e0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+}
+
+.ai-chat-input:focus {
+  border-color: #149f9a;
+  box-shadow: 0 0 0 3px #e5f6f4;
+}
+
+.ai-chat-send {
+  min-width: 58px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: #149f9a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ai-chat-send:hover {
+  background: #118a86;
+}
+
+@media(max-width:960px){
+  .ai-summary-strip,
+  .ai-tf-table-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:760px){
+  body.ai-mode .wave-grid,
+  body.ai-mode .live-grid {
+    grid-template-columns: 1fr;
+  }
+  body.ai-mode .reading-with-ai {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body.ai-mode .ai-reading-box {
+    max-width: none;
+  }
+}
+
+@media(max-width:560px){
+  .ai-summary-strip,
+  .ai-tf-table-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-chat-launcher {
+    right: 14px;
+    bottom: 14px;
+  }
+  .ai-chat-window {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+    height: min(500px, calc(100vh - 28px));
+  }
+}
+
+footer{text-align:center;color:#899a9e;font-size:10px;margin-top:20px}
+@media(max-width:850px){
+  .ocean-cover { height: 320px; }
+  .wave-grid,.live-grid{grid-template-columns:repeat(2,1fr)}
+  .lower{grid-template-columns:1fr}
+  .map-shell{height:430px}
+} 
+@media(max-width:560px){
+  .wrap{padding:20px 14px 28px}
+  header{align-items:flex-start}
+  .top-status{font-size:10px;padding:8px 10px}
+  .hero{padding:23px}
+  .wave-grid,.live-grid{grid-template-columns:1fr 1fr}
+  .wave-stat .big{font-size:22px}
+  .map-shell{height:360px}
+  .map-view-toggle{top:12px;right:12px}
+  .map-view-toggle button{padding:6px 10px;font-size:10px}
+  .coord-fields{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Animated Cover Header at Top -->
+<section class="ocean-cover">
+  <canvas id="oceanCanvas" class="ocean-canvas"></canvas>
+  <div class="cover-overlay">
+    <div class="cover-badge">🌊 River Protection & Bio-Barrier</div>
+    <h1 class="cover-title">Protecting River Ecosystems & Saving Aquatic Life</h1>
+    <p class="cover-subtitle">Real-time aquatic monitoring and bio-barrier defense systems preserving river biodiversity against pollution.</p>
+    
+  </div>
+</section>
+
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">🌊</div>
+    <div>
+      <h1>RiverShield</h1>
+      <div class="subtitle">Bio-Barrier Environmental Monitoring System</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+    <div class="top-status"><span class="dot"></span> Barrier Connected</div>
+    <div class="top-status"><span class="dot"></span> Site accessed successfully by scientists</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">RIVERSHIELD • LIVE ENVIRONMENTAL MONITORING</div>
+  <h2>Water quality and wave energy, at a glance.</h2>
+  <p>Monitor water conditions through live biological and physical measurements while tracking the electrical energy generated by the wave-power system.</p>
+</section>
+
+<!-- AI Mode Whole Day / Month / Year Analysis Overview (visible only in AI Mode) -->
+<section class="ai-overview-panel" id="aiOverviewPanel" aria-label="AI Mode Whole Day, Month, and Year Data Analysis">
+  <div class="ai-overview-head">
+    <div>
+      <span class="ai-overview-badge">✨ AI Powered Mode Active</span>
+      <h3 class="ai-overview-title">Automated River &amp; Energy Intelligence</h3>
+      <p class="ai-overview-sub">Analyzing safe limits, high/low fluctuations, danger risk, and whole day, month &amp; year trends across all parameters.</p>
+    </div>
+    <div class="ai-tf-group" role="group" aria-label="AI Analysis Timeframe">
+      <button type="button" class="ai-tf-btn active" data-ai-tf="day" aria-pressed="true">Whole Day (24h)</button>
+      <button type="button" class="ai-tf-btn" data-ai-tf="month" aria-pressed="false">Month (30d)</button>
+      <button type="button" class="ai-tf-btn" data-ai-tf="year" aria-pressed="false">Year (12m)</button>
+    </div>
+  </div>
+  <div class="ai-summary-strip" id="aiSummaryStrip"></div>
+  <div class="ai-tf-table-grid" id="aiTimeframeGrid"></div>
+  <div class="ai-narrative" id="aiNarrative"></div>
+</section>
+
+<div class="section-title">
+  <h3>Live Water Monitoring</h3>
+</div>
+
+<section class="grid">
+  <article class="card chart-card">
+    <div class="top"><span class="label">BACTERIA LEVEL</span><span class="icon">🦠</span></div>
+    <div class="metric-head">
+      <div class="metric-reading-left">
+        <div><span class="value" id="bacteria">82,400</span><span class="unit">CFU/mL</span></div>
+        <span class="status warn" id="bacteriaStatus">ELEVATED</span>
+      </div>
+      <div class="ai-reading-box" id="aiBoxBacteria"></div>
+    </div>
+    <div class="chart-wrap"><canvas id="bacteriaChart"></canvas></div>
+    <div class="chart-caption"><span>Last 12 seconds</span><span class="expand-hint">Click chart to expand</span></div>
+  </article>
+
+  <article class="card chart-card">
+    <div class="top"><span class="label">WATER pH LEVEL</span><span class="icon">⚗</span></div>
+    <div class="metric-head">
+      <div class="metric-reading-left">
+        <div><span class="value" id="ph">7.2</span><span class="unit">pH</span></div>
+        <span class="status good" id="phStatus">BALANCED</span>
+      </div>
+      <div class="ai-reading-box" id="aiBoxPh"></div>
+    </div>
+    <div class="chart-wrap"><canvas id="phChart"></canvas></div>
+    <div class="chart-caption"><span>Last 12 seconds</span><span class="expand-hint">Click chart to expand</span></div>
+  </article>
+
+  <article class="card chart-card">
+    <div class="top"><span class="label">TURBIDITY</span><span class="icon">💧</span></div>
+    <div class="metric-head">
+      <div class="metric-reading-left">
+        <div><span class="value" id="turb">65</span><span class="unit">NTU</span></div>
+        <span class="status warn" id="turbStatus">CLOUDY</span>
+      </div>
+      <div class="ai-reading-box" id="aiBoxTurb"></div>
+    </div>
+    <div class="chart-wrap"><canvas id="turbChart"></canvas></div>
+    <div class="chart-caption"><span>Last 12 seconds</span><span class="expand-hint">Click chart to expand</span></div>
+  </article>
+</section>
+
+<div class="section-title">
+  <h3>River Surface Condition</h3>
+  
+</div>
+
+<section class="sea-condition-panel">
+  <div class="sea-condition-head">
+    <div>
+      <div class="sea-condition-title">River Surface Condition</div>
+      <div class="sea-condition-subtitle"></div>
+    </div>
+    <div class="condition-pill" id="seaConditionPill">AUTO</div>
+  </div>
+  <div class="sea-condition-content">
+    <div class="sea-state" id="seaStateVisual">
+      <div class="sea-icon" id="seaIcon">🌊</div>
+      <div class="sea-name" id="seaConditionName">Moderate</div>
+      <div class="sea-desc" id="seaConditionDescription">Moderate (monsoon) • increased generation</div>
+      <div class="sea-wave"></div>
+      <div class="sea-wave two"></div>
+    </div>
+    <div class="sea-output-box">
+      <div class="sea-output">
+        <div class="small">Surface Condition</div>
+        <div class="reading-with-ai">
+          <div class="big" id="seaConditionValue">Moderate</div>
+          <div class="ai-reading-box" id="aiBoxSeaCondition"></div>
+        </div>
+        <div class="note" id="seaConditionNote">Greater output than calm conditions</div>
+      </div>
+      <div class="sea-output">
+        <div class="small"> Output</div>
+        <div class="reading-with-ai">
+          <div class="big"><span id="seaPowerOutput">80</span> <small>mW</small></div>
+          <div class="ai-reading-box" id="aiBoxSeaOutput"></div>
+        </div>
+        <div class="note">Generated from current surface state</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>Wave Power Generation</h3>
+  <span>Live system output</span>
+</div>
+
+<section class="wave-panel">
+  <div class="wave-grid">
+    <div class="wave-stat">
+      <div class="small">Output</div>
+      <div class="reading-with-ai">
+        <div class="big"><span id="waveOutput">80</span> <small>mW</small></div>
+        <div class="ai-reading-box" id="aiBoxWaveOutput"></div>
+      </div>
+      <div class="note">Current electrical output</div>
+    </div>
+    <div class="wave-stat">
+      <div class="small">Battery</div>
+      <div class="reading-with-ai">
+        <div class="big"><span id="waveBattery">98</span> <small>%</small></div>
+        <div class="ai-reading-box" id="aiBoxWaveBattery"></div>
+      </div>
+      <div class="note">Stored system energy</div>
+    </div>
+    <div class="wave-stat">
+      <div class="small">Wave Height</div>
+      <div class="reading-with-ai">
+        <div class="big"><span id="waveHeight">0.18</span> <small>m</small></div>
+        <div class="ai-reading-box" id="aiBoxWaveHeight"></div>
+      </div>
+      <div class="note">Detected wave height</div>
+    </div>
+    <div class="wave-stat">
+      <div class="small">Energy Session</div>
+      <div class="reading-with-ai">
+        <div class="big"><span id="energySession">38.6</span> <small>mWh</small></div>
+        <div class="ai-reading-box" id="aiBoxEnergySession"></div>
+      </div>
+      <div class="note">Energy generated this session</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>Live System Readings</h3>
+</div>
+
+<section class="live-grid">
+  <div class="live-card">
+    <div class="live-label">pH Level</div>
+    <div class="reading-with-ai">
+      <div class="live-value"><span id="livePh">7.2</span></div>
+      <div class="ai-reading-box" id="aiBoxLivePh"></div>
+    </div>
+    <div class="live-time">Live reading</div>
+  </div>
+  <div class="live-card">
+    <div class="live-label">Temperature</div>
+    <div class="reading-with-ai">
+      <div class="live-value"><span id="temperature">24.5</span><small>°C</small></div>
+      <div class="ai-reading-box" id="aiBoxTemperature"></div>
+    </div>
+    <div class="live-time">Water temperature</div>
+  </div>
+  <div class="live-card">
+    <div class="live-label">Turbidity</div>
+    <div class="reading-with-ai">
+      <div class="live-value"><span id="liveTurb">65</span><small>NTU</small></div>
+      <div class="ai-reading-box" id="aiBoxLiveTurb"></div>
+    </div>
+    <div class="live-time">Water clarity</div>
+  </div>
+  <div class="live-card">
+    <div class="live-label">Bacteria Activity</div>
+    <div class="reading-with-ai">
+      <div class="live-value"><span id="bacteriaActivity">74</span><small>%</small></div>
+      <div class="ai-reading-box" id="aiBoxBacteriaActivity"></div>
+    </div>
+    <div class="live-time">Estimated activity</div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>Project Trace Map</h3>
+  <span id="mapCoordinateLabel">28.548166°, 77.311083°</span>
+</div>
+
+<section class="map-panel">
+  <div class="map-head">
+    <div>
+      <div class="map-title">RiverShield Location</div>
+      <div class="map-subtitle"></div>
+    </div>
+    <div class="map-location">SIGNAL ACTIVE</div>
+  </div>
+  <div class="map-shell" id="mapShell">
+    <div id="googleMapFrame" title="Project trace map"></div>
+    <div class="map-view-toggle" role="group" aria-label="Map view mode">
+      <button type="button" id="btnDefaultMap" class="active" aria-pressed="true">🗺️ Default</button>
+      <button type="button" id="btnSatelliteMap" aria-pressed="false">🛰️ Satellite</button>
+    </div>
+    <div class="map-pulse" id="mapPulse" aria-hidden="true"></div>
+    <div class="map-note">RiverShield signal • location trace</div>
+  </div>
+</section>
+
+<section class="lower">
+
+
+  <div class="panel" style="display: none !important;">
+    <div class="panel-title">System Battery</div>
+    <div class="battery-wrap">
+      <div class="battery"><div class="battery-level" id="batteryLevel" style="width:98%">98%</div></div>
+      <div class="battery-text"><small>Power status</small><strong>Healthy</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- Operator control: intentionally camouflaged on the normal white page. -->
+<button class="operator-button" id="operatorButton" aria-label="Open location controls" style="background-color:#eff6f4; color: #eff6f4; cursor: default;">Location</button>
+
+<div class="graph-modal" id="graphModal" aria-hidden="true">
+  <div class="graph-modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modalTitle">Water pH Level</div>
+        <div class="modal-value" id="modalValue">7.2 pH</div>
+      </div>
+      <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+    </div>
+    <div class="modal-chart"><canvas id="modalCanvas"></canvas></div>
+  </div>
+</div>
+
+<div class="coord-modal" id="coordModal" aria-hidden="true">
+  <div class="coord-card">
+    <h4>Set Project Signal Location</h4>
+    <p>Enter the latitude and longitude where the project signal should appear on the trace map.</p>
+    <div class="coord-fields">
+      <label>Latitude
+        <input id="latitudeInput" type="number" step="any" placeholder="25.5941">
+      </label>
+      <label>Longitude
+        <input id="longitudeInput" type="number" step="any" placeholder="85.1376">
+      </label>
+    </div>
+    <div class="coord-error" id="coordError"></div>
+    <div class="coord-actions">
+      <button id="cancelCoordinates">Cancel</button>
+      <button class="apply" id="applyCoordinates">Update Map</button>
+    </div>
+  </div>
+</div>
+
+<!-- About Us Button centered at the bottom -->
+<div class="about-us-container">
+  <a href="https://river-shield.netlify.app/about" target="_blank" class="about-us-btn">About Us</a>
+  <button type="button" id="aiModeToggle" class="ai-mode-btn" aria-pressed="false">
+    <span>✨ AI Mode</span>
+    <span class="ai-mode-indicator" id="aiModeIndicator">OFF</span>
+  </button>
+</div>
+<footer>RiverShield • Environmental monitoring interface</footer>
+</div>
+
+<div class="ai-toast" id="aiToast" role="status" aria-live="polite">
+  <span id="aiToastText">AI Mode is now ON — Live safe-limit &amp; Day/Month/Year analysis active.</span>
+  <button type="button" class="ai-toast-link" id="aiToastJump">View Analysis ↑</button>
+</div>
+
+<!-- Bottom-Right AI Chatbot Launcher & Expandable Window -->
+<button type="button" id="aiChatLauncher" class="ai-chat-launcher" aria-label="Open RiverShield AI Chatbot" aria-expanded="false" aria-controls="aiChatWindow">
+  <span aria-hidden="true">🤖</span>
+  <span>AI Assistant</span>
+</button>
+
+<section id="aiChatWindow" class="ai-chat-window" role="dialog" aria-label="RiverShield AI Chatbot" hidden>
+  <div class="ai-chat-head">
+    <div class="ai-chat-title-wrap">
+      <div class="ai-chat-avatar" aria-hidden="true">🤖</div>
+      <div>
+        <h2 class="ai-chat-title">RiverShield AI Assistant</h2>
+        <div class="ai-chat-subtitle" id="aiChatStatusText">Smart help • Live data &amp; safe-limit aware</div>
+      </div>
+    </div>
+    <button type="button" id="aiChatClose" class="ai-chat-close" aria-label="Close AI Chatbot">×</button>
+  </div>
+  <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"></div>
+  <div class="ai-chat-chips" id="aiChatChips">
+    <button type="button" class="ai-chat-chip" data-prompt="How is the river right now?">River Status</button>
+    <button type="button" class="ai-chat-chip" data-prompt="Analyze bacteria level and danger risk">Bacteria &amp; Danger</button>
+    <button type="button" class="ai-chat-chip" data-prompt="Show day, month, and year data analysis">Day / Month / Year</button>
+    <button type="button" class="ai-chat-chip" data-prompt="How is wave energy output?">Energy Output</button>
+  </div>
+  <form class="ai-chat-form" id="aiChatForm">
+    <label for="aiChatInput" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">Ask RiverShield AI Assistant</label>
+    <input id="aiChatInput" class="ai-chat-input" type="text" placeholder="Ask about water quality, safe limits, energy..." autocomplete="off" required>
+    <button type="submit" class="ai-chat-send">Send</button>
+  </form>
+</section>
+
+<!-- Interactive Cover Simulation Script -->
+<script>
+  (function initOceanCover() {
+    const cover = document.querySelector('.ocean-cover');
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0, height = 0;
+    let mouse = { x: -1000, y: -1000, active: false };
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      width = cover.offsetWidth;
+      height = cover.offsetHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const cursorBubbles = [];
+    class CursorBubble {
+      constructor(x, y) {
+        this.x = x + (Math.random() - 0.5) * 16;
+        this.y = y + (Math.random() - 0.5) * 16;
+        this.r = 2 + Math.random() * 4;
+        this.vy = -1 - Math.random() * 2;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.alpha = 0.8;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.015;
+      }
+      draw() {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, this.alpha)})`;
+        ctx.fillStyle = `rgba(200, 245, 255, ${Math.max(0, this.alpha * 0.3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    cover.addEventListener('mousemove', (e) => {
+      const rect = cover.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+
+      for (let i = 0; i < 2; i++) {
+        cursorBubbles.push(new CursorBubble(mouse.x, mouse.y));
+      }
+    });
+
+    cover.addEventListener('mouseleave', () => {
+      mouse.active = false;
+    });
+
+    class MarineCreature {
+      constructor(type) {
+        this.type = type;
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.size = this.type === 'turtle' ? 24 : (this.type === 'ray' ? 32 : 12 + Math.random() * 10);
+        this.maxSpeed = this.type === 'turtle' ? 1.5 : (this.type === 'ray' ? 1.2 : 2.5 + Math.random() * 1.2);
+        this.dir = Math.random() > 0.5 ? 1 : -1;
+        this.x = initial ? Math.random() * width : (this.dir === 1 ? -60 : width + 60);
+        this.y = 50 + Math.random() * (height - 100);
+        this.vx = this.dir * (1 + Math.random());
+        this.vy = (Math.random() - 0.5) * 0.5;
+        this.color = this.type === 'turtle' ? '#2ec4b6' : (this.type === 'ray' ? '#48cae4' : ['#ff9f1c', '#4ea8de', '#70e000', '#ff006e'][Math.floor(Math.random() * 4)]);
+        this.phase = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.phase += 0.08;
+        
+        if (mouse.active) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          if (dist < 320 && dist > 20) {
+            const pull = 0.08;
+            this.vx += (dx / dist) * pull;
+            this.vy += (dy / dist) * pull;
+          }
+        }
+
+        const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+        if (speed > this.maxSpeed) {
+          this.vx = (this.vx / speed) * this.maxSpeed;
+          this.vy = (this.vy / speed) * this.maxSpeed;
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < -120 || this.x > width + 120 || this.y < -50 || this.y > height + 50) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        const angle = Math.atan2(this.vy, this.vx);
+        ctx.rotate(angle);
+
+        if (this.type === 'fish') {
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size, this.size * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const tailWiggle = Math.sin(this.phase * 2) * 5;
+          ctx.beginPath();
+          ctx.moveTo(-this.size + 2, 0);
+          ctx.lineTo(-this.size - 10, -6 + tailWiggle);
+          ctx.lineTo(-this.size - 10, 6 + tailWiggle);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(this.size * 0.5, -2, 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.type === 'turtle') {
+          ctx.fillStyle = '#1e88e5';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size, this.size * 0.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const flipperAngle = Math.sin(this.phase) * 0.4;
+          ctx.fillStyle = '#1565c0';
+          ctx.beginPath();
+          ctx.ellipse(5, -this.size * 0.7, 12, 5, flipperAngle, 0, Math.PI * 2);
+          ctx.ellipse(5, this.size * 0.7, 12, 5, -flipperAngle, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(this.size + 4, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.type === 'ray') {
+          ctx.fillStyle = 'rgba(72, 202, 228, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(this.size, 0);
+          ctx.quadraticCurveTo(0, -this.size * 0.8, -this.size * 0.6, -this.size);
+          ctx.quadraticCurveTo(-this.size * 0.3, 0, -this.size * 0.6, this.size);
+          ctx.quadraticCurveTo(0, this.size * 0.8, this.size, 0);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(72, 202, 228, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-this.size * 0.5, 0);
+          ctx.lineTo(-this.size * 1.5, Math.sin(this.phase) * 4);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    class AmbientBubble {
+      constructor() { this.reset(true); }
+      reset(initial = false) {
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : height + 20;
+        this.r = 1.5 + Math.random() * 3.5;
+        this.speed = 0.5 + Math.random() * 1.2;
+        this.alpha = 0.2 + Math.random() * 0.5;
+      }
+      update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.y * 0.05) * 0.3;
+        if (this.y < -10) this.reset();
+      }
+      draw() {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${this.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    const creatures = [
+      ...Array(14).fill().map(() => new MarineCreature('fish')),
+      ...Array(3).fill().map(() => new MarineCreature('turtle')),
+      ...Array(2).fill().map(() => new MarineCreature('ray'))
+    ];
+
+    const ambientBubbles = Array(35).fill().map(() => new AmbientBubble());
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(width * (0.2 + i * 0.2) + Math.sin(Date.now() * 0.001 + i) * 20, 0);
+        ctx.lineTo(width * (0.1 + i * 0.25) + Math.sin(Date.now() * 0.001 + i) * 50, height);
+        ctx.lineTo(width * (0.25 + i * 0.25) + Math.sin(Date.now() * 0.001 + i) * 50, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ambientBubbles.forEach(b => { b.update(); b.draw(); });
+
+      for (let i = cursorBubbles.length - 1; i >= 0; i--) {
+        cursorBubbles[i].update();
+        cursorBubbles[i].draw();
+        if (cursorBubbles[i].alpha <= 0) {
+          cursorBubbles.splice(i, 1);
+        }
+      }
+
+      creatures.forEach(c => { c.update(); c.draw(); });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  })();
+</script>
+
+<script>
+/*
+  DATA MODE (Yamuna River Parameter Ranges & Conditions)[cite: 4]
+  -------------------------------------------------------
+  Calm (Normal): Wave Height 0.0 - 0.1m | Temp 17.1°C - 23.0°C | Turbidity 26 - 75 NTU | pH 6.0 - 7.2 | Output 10 - 35 mW[cite: 4]
+  Moderate (Monsoon): Wave Height 0.1 - 0.3m | Temp 23.0°C - 29.2°C | Turbidity 76 - 151 NTU | pH 7.3 - 8.7 | Output 40 - 120 mW[cite: 4]
+*/
+
+const state = {
+  battery: 98,
+  bacteria: 82400,
+  ph: 7.2,
+  turb: 65,
+  temperature: 24.5,
+  bacteriaActivity: 74,
+  waveOutput: 80,
+  waveBattery: 98,
+  waveHeight: 0.18,
+  energySession: 38.6,
+  seaCondition: "moderate",
+  seaPowerOutput: 80,
+  lat: 28.548166,
+  lon: 77.311083,
+  history: {
+    bacteria: [79000,80500,81200,79800,82500,81800,83200,81000,84500,82600,81900,82400],
+    ph: [6.8,7.0,6.9,7.1,7.2,7.0,7.3,7.1,7.2,7.4,7.2,7.2],
+    turb: [55,58,62,60,65,63,68,66,70,64,62,65]
+  }
+};
+
+const charts = [
+  {id:"bacteriaChart", key:"bacteria", min:50000, max:110000, color:"#8d62b8", title:"Bacteria Level", unit:"CFU/mL", decimals:0},
+  {id:"phChart", key:"ph", min:6.0, max:8.7, color:"#159f9a", title:"Water pH Level", unit:"pH", decimals:1},
+  {id:"turbChart", key:"turb", min:26, max:151, color:"#3988b8", title:"Turbidity", unit:"NTU", decimals:0}
+];
+
+function formatValue(value, decimals=0){
+  return Number(value).toLocaleString("en-IN", {
+    minimumFractionDigits:decimals,
+    maximumFractionDigits:decimals
+  });
+}
+
+function drawChart(canvas, values, min, max, color, large=false){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(300, rect.width);
+  const h = Math.max(150, rect.height);
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const pad = {
+    l: large ? 58 : 48,
+    r: large ? 20 : 12,
+    t: large ? 22 : 16,
+    b: large ? 42 : 32
+  };
+  const cw = w-pad.l-pad.r;
+  const ch = h-pad.t-pad.b;
+
+  // Grid
+  ctx.strokeStyle = "#e4eceb";
+  ctx.lineWidth = 1;
+  ctx.font = "10px Inter, sans-serif";
+  ctx.fillStyle = "#899a9e";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+
+  for(let i=0;i<5;i++){
+    const ratio=i/4;
+    const y=pad.t+ch*ratio;
+    const value=max-(max-min)*ratio;
+
+    ctx.beginPath();
+    ctx.moveTo(pad.l,y);
+    ctx.lineTo(w-pad.r,y);
+    ctx.stroke();
+
+    if(large || i===0 || i===2 || i===4){
+      const label = keyFormat(value, charts.find(c=>c.id===canvas.id)?.decimals ?? 0);
+      ctx.fillText(label,pad.l-8,y);
+    }
+  }
+
+  // X axis labels: one value for each 1-second sample.
+  ctx.textAlign="center";
+  ctx.textBaseline="top";
+  const total=values.length;
+  values.forEach((_,i)=>{
+    const x=pad.l+(i/(total-1))*cw;
+    const secondsAgo=(total-1)-i;
+    const label=secondsAgo===0 ? "Now" : `-${secondsAgo}s`;
+    if(large || i===0 || i===total-1 || i%2===0){
+      ctx.fillStyle="#899a9e";
+      ctx.fillText(label,x,h-pad.b+10);
+    }
+  });
+
+  const pts=values.map((v,i)=>({
+    x:pad.l+i/(values.length-1)*cw,
+    y:pad.t+(1-(v-min)/(max-min))*ch
+  }));
+
+  const grad=ctx.createLinearGradient(0,pad.t,0,h);
+  grad.addColorStop(0,color+"28");
+  grad.addColorStop(1,color+"00");
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,h-pad.b);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,h-pad.b);
+  ctx.closePath();
+  ctx.fillStyle=grad;
+  ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p,i)=>i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle=color;
+  ctx.lineWidth=large?3:2.4;
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.stroke();
+
+  const last=pts[pts.length-1];
+  ctx.beginPath();
+  ctx.arc(last.x,last.y,large?5:4,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.fill();
+
+  // Current value beside the latest point in expanded view.
+  if(large){
+    const cfg=charts.find(c=>c.key===getKeyFromCanvas(canvas));
+    if(cfg){
+      const raw=values[values.length-1];
+      const label=cfg.key==="bacteria" ? formatValue(raw,0) : formatValue(raw,cfg.decimals);
+      ctx.font="700 11px Inter, sans-serif";
+      ctx.fillStyle=color;
+      ctx.textAlign="left";
+      ctx.textBaseline="bottom";
+      ctx.fillText(label,last.x+8,last.y-7);
+    }
+  }
+}
+
+function keyFormat(v, decimals){
+  if(decimals===0) return Math.round(v).toLocaleString("en-IN");
+  return Number(v).toFixed(decimals);
+}
+function getKeyFromCanvas(canvas){
+  const found=charts.find(c=>c.id===canvas.id);
+  return found ? found.key : activeChart?.key;
+}
+
+function redraw(){
+  charts.forEach(c=>{
+    drawChart(
+      document.getElementById(c.id),
+      state.history[c.key],
+      c.min,c.max,c.color,false
+    );
+  });
+
+  if(activeChart){
+    drawChart(
+      document.getElementById("modalCanvas"),
+      state.history[activeChart.key],
+      activeChart.min,activeChart.max,activeChart.color,true
+    );
+  }
+}
+
+function setSeaCondition(condition){
+  state.seaCondition=condition;
+  const profiles={
+    calm:{name:"Calm (Normal)",icon:"🌤️",outputMin:10,outputMax:35,
+      description:"Calm river conditions • steady baseline generation (10–35 mW)[cite: 4]",
+      note:"Less electricity is produced than moderate conditions"},
+    moderate:{name:"Moderate (Monsoon)",icon:"🌊",outputMin:40,outputMax:120,
+      description:"Moderate monsoon conditions • increased generation (40–120 mW)[cite: 4]",
+      note:"Greater electricity is produced than calm conditions"}
+  };
+  const p=profiles[condition];
+  state.seaPowerOutput=Math.round(p.outputMin+Math.random()*(p.outputMax-p.outputMin));
+  document.getElementById("seaConditionName").textContent=p.name;
+  document.getElementById("seaConditionValue").textContent=p.name;
+  document.getElementById("seaIcon").textContent=p.icon;
+  document.getElementById("seaConditionDescription").textContent=p.description;
+  document.getElementById("seaConditionNote").textContent=p.note;
+  document.getElementById("seaPowerOutput").textContent=state.seaPowerOutput;
+  document.getElementById("seaConditionPill").textContent="• "+p.name.toUpperCase();
+  document.getElementById("waveOutput").textContent=state.seaPowerOutput;
+}
+
+function scheduleSeaConditionChange(){
+  const conditions=["calm","moderate"];
+  let next=conditions[Math.floor(Math.random()*conditions.length)];
+  if(next===state.seaCondition) next=conditions[(conditions.indexOf(next)+1)%conditions.length];
+  setSeaCondition(next);
+  const nextDelay=8000+Math.floor(Math.random()*17000);
+  setTimeout(scheduleSeaConditionChange,nextDelay);
+}
+
+function updateReadings(){
+  // Smooth incremental updates preventing wild jumps while remaining in Yamuna River ranges[cite: 4]
+  state.bacteria=Math.max(65000,Math.min(98000, Math.round(state.bacteria + (Math.random() - 0.5) * 1200)));
+  
+  let minPh, maxPh, minTurb, maxTurb, minTemp, maxTemp;
+  if(state.seaCondition === "calm") {
+    minPh = 6.0; maxPh = 7.2;
+    minTurb = 26; maxTurb = 75;
+    minTemp = 17.1; maxTemp = 23.0;
+  } else {
+    minPh = 7.3; maxPh = 8.7;
+    minTurb = 76; maxTurb = 151;
+    minTemp = 23.0; maxTemp = 29.2;
+  }
+
+  // Gradual drifting steps
+  state.ph = +(Math.max(minPh, Math.min(maxPh, state.ph + (Math.random() - 0.49) * 0.12))).toFixed(1);
+  state.turb = Math.max(minTurb, Math.min(maxTurb, state.turb + Math.round((Math.random() - 0.49) * 2)));
+  state.temperature = +(Math.max(minTemp, Math.min(maxTemp, state.temperature + (Math.random() - 0.49) * 0.15))).toFixed(1);
+  
+  state.bacteriaActivity=Math.max(55,Math.min(92,Math.round(state.bacteriaActivity+(Math.random()-.48)*3)));
+
+  const waveProfiles={
+    calm:{heightMin:0.0, heightMax:0.1},
+    moderate:{heightMin:0.1, heightMax:0.3}
+  };
+  const waveProfile=waveProfiles[state.seaCondition];
+  state.waveHeight=+(waveProfile.heightMin+Math.random()*(waveProfile.heightMax-waveProfile.heightMin)).toFixed(2);
+  state.waveOutput=state.seaPowerOutput;
+  state.energySession=+(state.energySession + state.waveOutput/3600).toFixed(1);
+  state.waveBattery=Math.min(100,Math.max(94,state.waveBattery+(Math.random()>.68?1:Math.random()<.15?-1:0)));
+  state.battery=state.waveBattery;
+
+  state.history.bacteria.push(state.bacteria); state.history.bacteria.shift();
+  state.history.ph.push(state.ph); state.history.ph.shift();
+  state.history.turb.push(state.turb); state.history.turb.shift();
+
+  document.getElementById("bacteria").textContent=formatValue(state.bacteria,0);
+  document.getElementById("ph").textContent=state.ph.toFixed(1);
+  document.getElementById("turb").textContent=state.turb;
+
+  document.getElementById("livePh").textContent=state.ph.toFixed(1);
+  document.getElementById("temperature").textContent=state.temperature.toFixed(1);
+  document.getElementById("liveTurb").textContent=state.turb;
+  document.getElementById("bacteriaActivity").textContent=state.bacteriaActivity;
+
+  document.getElementById("waveOutput").textContent=state.waveOutput;
+  document.getElementById("waveBattery").textContent=state.waveBattery;
+  document.getElementById("waveHeight").textContent=state.waveHeight.toFixed(2);
+  document.getElementById("energySession").textContent=state.energySession.toFixed(1);
+
+  document.getElementById("batteryLevel").style.width=state.battery+"%";
+  document.getElementById("batteryLevel").textContent=state.battery+"%";
+
+  document.getElementById("bacteriaStatus").textContent =
+    state.bacteria > 90000 ? "HIGH" : state.bacteria > 78000 ? "ELEVATED" : "NORMAL";
+  document.getElementById("bacteriaStatus").className =
+    "status " + (state.bacteria > 90000 ? "bad" : state.bacteria > 78000 ? "warn" : "good");
+
+  document.getElementById("phStatus").textContent =
+    state.ph < 6.0 ? "ACIDIC" : state.ph > 8.5 ? "ALKALINE" : "BALANCED";
+  document.getElementById("phStatus").className =
+    "status " + (state.ph < 6.0 ? "bad" : state.ph > 8.5 ? "warn" : "good");
+
+  document.getElementById("turbStatus").textContent =
+    state.turb > 100 ? "VERY CLOUDY" : state.turb > 60 ? "CLOUDY" : "CLEAR";
+  document.getElementById("turbStatus").className =
+    "status " + (state.turb > 100 ? "bad" : state.turb > 60 ? "warn" : "good");
+
+  if(activeChart){
+    const raw=state[activeChart.key];
+    document.getElementById("modalValue").textContent =
+      formatValue(raw,activeChart.decimals)+" "+activeChart.unit;
+  }
+
+  redraw();
+  if (typeof window.onRiverShieldUpdate === "function") {
+    window.onRiverShieldUpdate();
+  }
+}
+
+function updateBattery(){
+  document.getElementById("batteryLevel").style.width=state.battery+"%";
+  document.getElementById("batteryLevel").textContent=state.battery+"%";
+}
+
+/* Graph expansion */
+let activeChart=null;
+const graphModal=document.getElementById("graphModal");
+
+function openChart(c){
+  activeChart=c;
+  document.getElementById("modalTitle").textContent=c.title;
+  document.getElementById("modalValue").textContent=
+    formatValue(state[c.key],c.decimals)+" "+c.unit;
+  graphModal.classList.add("open");
+  graphModal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  requestAnimationFrame(redraw);
+}
+function closeChart(){
+  graphModal.classList.remove("open");
+  graphModal.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+  activeChart=null;
+}
+charts.forEach(c=>{
+  document.getElementById(c.id).closest(".card").addEventListener("click",()=>openChart(c));
+});
+document.getElementById("closeModal").addEventListener("click",closeChart);
+graphModal.addEventListener("click",e=>{if(e.target===graphModal)closeChart()});
+
+/* Hidden coordinate operator control */
+const operatorButton=document.getElementById("operatorButton");
+const coordModal=document.getElementById("coordModal");
+const latInput=document.getElementById("latitudeInput");
+const lonInput=document.getElementById("longitudeInput");
+const coordError=document.getElementById("coordError");
+
+function openCoordinates(){
+  latInput.value=state.lat;
+  lonInput.value=state.lon;
+  coordError.textContent="";
+  coordModal.classList.add("open");
+  coordModal.setAttribute("aria-hidden","false");
+  setTimeout(()=>latInput.focus(),50);
+}
+function closeCoordinates(){
+  coordModal.classList.remove("open");
+  coordModal.setAttribute("aria-hidden","true");
+}
+function validCoordinate(lat,lon){
+  return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180;
+}
+function updateMap(){
+  const lat=parseFloat(latInput.value);
+  const lon=parseFloat(lonInput.value);
+
+  if(!validCoordinate(lat,lon)){
+    coordError.textContent="Please enter valid coordinates. Latitude: -90 to 90, Longitude: -180 to 180.";
+    return;
+  }
+
+  state.lat=lat;
+  state.lon=lon;
+
+  if(traceMap){
+    traceMap.setView([lat, lon], 7);
+    updatePulsePos();
+  }
+
+  document.getElementById("mapCoordinateLabel").textContent=
+    `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
+
+  closeCoordinates();
+}
+
+let traceMap = null;
+let currentMapMode = "default";
+let defaultLayer = null;
+let satelliteLayer = null;
+
+function updatePulsePos(){
+  if(!traceMap) return;
+  const pt = traceMap.latLngToContainerPoint([state.lat, state.lon]);
+  const pulse = document.getElementById("mapPulse");
+  if(pulse){
+    pulse.style.left = pt.x + "px";
+    pulse.style.top = pt.y + "px";
+  }
+}
+
+function setMapMode(mode){
+  if(mode === currentMapMode || !traceMap) return;
+  currentMapMode = mode;
+
+  const btnDefault = document.getElementById("btnDefaultMap");
+  const btnSatellite = document.getElementById("btnSatelliteMap");
+
+  if(mode === "satellite"){
+    if(traceMap.hasLayer(defaultLayer)) traceMap.removeLayer(defaultLayer);
+    satelliteLayer.addTo(traceMap);
+    satelliteLayer.bringToBack();
+    if(btnSatellite){
+      btnSatellite.classList.add("active");
+      btnSatellite.setAttribute("aria-pressed", "true");
+    }
+    if(btnDefault){
+      btnDefault.classList.remove("active");
+      btnDefault.setAttribute("aria-pressed", "false");
+    }
+  } else {
+    if(traceMap.hasLayer(satelliteLayer)) traceMap.removeLayer(satelliteLayer);
+    defaultLayer.addTo(traceMap);
+    defaultLayer.bringToBack();
+    if(btnDefault){
+      btnDefault.classList.add("active");
+      btnDefault.setAttribute("aria-pressed", "true");
+    }
+    if(btnSatellite){
+      btnSatellite.classList.remove("active");
+      btnSatellite.setAttribute("aria-pressed", "false");
+    }
+  }
+}
+
+function initMap(){
+  traceMap = L.map("googleMapFrame", {
+    zoomControl: false,
+    attributionControl: false
+  }).setView([state.lat, state.lon], 6);
+
+  defaultLayer = L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+    maxZoom: 20,
+    subdomains: ["mt0", "mt1", "mt2", "mt3"]
+  });
+
+  defaultLayer.on("tileerror", function(){
+    if(!this._fallbackTriggered){
+      this._fallbackTriggered = true;
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(traceMap);
+    }
+  });
+
+  satelliteLayer = L.tileLayer("https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+    maxZoom: 20,
+    subdomains: ["mt0", "mt1", "mt2", "mt3"]
+  });
+
+  defaultLayer.addTo(traceMap);
+  traceMap.on("move", updatePulsePos);
+  traceMap.on("zoom", updatePulsePos);
+
+  const btnDefault = document.getElementById("btnDefaultMap");
+  const btnSatellite = document.getElementById("btnSatelliteMap");
+  if(btnDefault) btnDefault.addEventListener("click", () => setMapMode("default"));
+  if(btnSatellite) btnSatellite.addEventListener("click", () => setMapMode("satellite"));
+}
+
+operatorButton.addEventListener("click",openCoordinates);
+document.getElementById("cancelCoordinates").addEventListener("click",closeCoordinates);
+document.getElementById("applyCoordinates").addEventListener("click",updateMap);
+coordModal.addEventListener("click",e=>{if(e.target===coordModal)closeCoordinates()});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(graphModal.classList.contains("open")) closeChart();
+    if(coordModal.classList.contains("open")) closeCoordinates();
+  }
+});
+
+window.addEventListener("resize",()=>{
+  redraw();
+  if(traceMap){
+    traceMap.invalidateSize();
+    updatePulsePos();
+  }
+});
+
+initMap();
+redraw();
+updateBattery();
+setSeaCondition(state.seaCondition);
+scheduleSeaConditionChange();
+setInterval(updateReadings,1000);
+</script>
+
+<!-- AI Powered Mode & Bottom-Right AI Chatbot Script -->
+<script>
+(function initRiverShieldAI() {
+  let isAiMode = false;
+  let activeTimeframe = "day";
+  let toastTimer = null;
+
+  const extraHistory = {
+    temperature: [state.temperature],
+    bacteriaActivity: [state.bacteriaActivity],
+    waveOutput: [state.waveOutput],
+    waveBattery: [state.waveBattery],
+    waveHeight: [state.waveHeight],
+    energySession: [state.energySession],
+    seaPowerOutput: [state.seaPowerOutput],
+    conditionChanges: []
+  };
+
+  let prevCondition = state.seaCondition;
+
+  const PARAM_CONFIG = {
+    bacteria: {
+      label: "Bacteria Level",
+      unit: "CFU/mL",
+      decimals: 0,
+      safeText: "≤ 78,000 CFU/mL",
+      safeMin: 0,
+      safeMax: 78000,
+      cautionMax: 90000,
+      fluctWarn: 6500,
+      fluctDanger: 11000,
+      getValue: () => state.bacteria,
+      getSeries: () => state.history.bacteria,
+      baselines: {
+        day:   { avg: 80800, min: 72400, max: 91200, compliance: 64 },
+        month: { avg: 77900, min: 66200, max: 95800, compliance: 71 },
+        year:  { avg: 74200, min: 61500, max: 97400, compliance: 78 }
+      }
+    },
+    ph: {
+      label: "Water pH Level",
+      unit: "pH",
+      decimals: 1,
+      safeText: "6.5 – 8.5 pH",
+      safeMin: 6.5,
+      safeMax: 8.5,
+      cautionMin: 6.0,
+      cautionMax: 8.7,
+      fluctWarn: 0.9,
+      fluctDanger: 1.5,
+      getValue: () => state.ph,
+      getSeries: () => state.history.ph,
+      baselines: {
+        day:   { avg: 7.2, min: 6.6, max: 7.9, compliance: 94 },
+        month: { avg: 7.3, min: 6.3, max: 8.4, compliance: 89 },
+        year:  { avg: 7.4, min: 6.1, max: 8.6, compliance: 86 }
+      }
+    },
+    turb: {
+      label: "Turbidity",
+      unit: "NTU",
+      decimals: 0,
+      safeText: "≤ 60 NTU",
+      safeMin: 0,
+      safeMax: 60,
+      cautionMax: 100,
+      fluctWarn: 18,
+      fluctDanger: 35,
+      getValue: () => state.turb,
+      getSeries: () => state.history.turb,
+      baselines: {
+        day:   { avg: 68, min: 44, max: 96, compliance: 48 },
+        month: { avg: 79, min: 32, max: 138, compliance: 42 },
+        year:  { avg: 71, min: 26, max: 149, compliance: 55 }
+      }
+    },
+    temperature: {
+      label: "Temperature",
+      unit: "°C",
+      decimals: 1,
+      safeText: "17.0 – 27.5 °C",
+      safeMin: 17.0,
+      safeMax: 27.5,
+      cautionMin: 14.0,
+      cautionMax: 29.2,
+      fluctWarn: 1.8,
+      fluctDanger: 3.5,
+      getValue: () => state.temperature,
+      getSeries: () => extraHistory.temperature,
+      baselines: {
+        day:   { avg: 24.1, min: 21.8, max: 26.4, compliance: 96 },
+        month: { avg: 23.6, min: 19.4, max: 28.5, compliance: 88 },
+        year:  { avg: 22.8, min: 17.2, max: 29.1, compliance: 84 }
+      }
+    },
+    bacteriaActivity: {
+      label: "Bacteria Activity",
+      unit: "%",
+      decimals: 0,
+      safeText: "≤ 70%",
+      safeMin: 0,
+      safeMax: 70,
+      cautionMax: 82,
+      fluctWarn: 10,
+      fluctDanger: 18,
+      getValue: () => state.bacteriaActivity,
+      getSeries: () => extraHistory.bacteriaActivity,
+      baselines: {
+        day:   { avg: 72, min: 60, max: 84, compliance: 52 },
+        month: { avg: 69, min: 56, max: 88, compliance: 59 },
+        year:  { avg: 66, min: 55, max: 91, compliance: 66 }
+      }
+    },
+    waveOutput: {
+      label: "Wave Power Output",
+      unit: "mW",
+      decimals: 0,
+      safeText: "15 – 110 mW",
+      safeMin: 15,
+      safeMax: 110,
+      cautionMin: 10,
+      cautionMax: 120,
+      fluctWarn: 45,
+      fluctDanger: 80,
+      getValue: () => state.waveOutput,
+      getSeries: () => extraHistory.waveOutput,
+      baselines: {
+        day:   { avg: 62, min: 18, max: 114, compliance: 92 },
+        month: { avg: 58, min: 12, max: 118, compliance: 89 },
+        year:  { avg: 51, min: 10, max: 120, compliance: 91 }
+      }
+    },
+    waveBattery: {
+      label: "Battery",
+      unit: "%",
+      decimals: 0,
+      safeText: "50 – 100%",
+      safeMin: 50,
+      safeMax: 100,
+      cautionMin: 25,
+      cautionMax: 100,
+      fluctWarn: 5,
+      fluctDanger: 12,
+      getValue: () => state.waveBattery,
+      getSeries: () => extraHistory.waveBattery,
+      baselines: {
+        day:   { avg: 97, min: 94, max: 100, compliance: 100 },
+        month: { avg: 95, min: 88, max: 100, compliance: 100 },
+        year:  { avg: 92, min: 81, max: 100, compliance: 100 }
+      }
+    },
+    waveHeight: {
+      label: "Wave Height",
+      unit: "m",
+      decimals: 2,
+      safeText: "0.00 – 0.24 m",
+      safeMin: 0.0,
+      safeMax: 0.24,
+      cautionMax: 0.30,
+      fluctWarn: 0.16,
+      fluctDanger: 0.25,
+      getValue: () => state.waveHeight,
+      getSeries: () => extraHistory.waveHeight,
+      baselines: {
+        day:   { avg: 0.15, min: 0.03, max: 0.27, compliance: 87 },
+        month: { avg: 0.14, min: 0.02, max: 0.29, compliance: 84 },
+        year:  { avg: 0.12, min: 0.01, max: 0.30, compliance: 88 }
+      }
+    },
+    energySession: {
+      label: "Energy Session",
+      unit: "mWh",
+      decimals: 1,
+      safeText: "≥ 20.0 mWh target",
+      safeMin: 20.0,
+      safeMax: 99999,
+      cautionMin: 10.0,
+      cautionMax: 99999,
+      fluctWarn: 999,
+      fluctDanger: 9999,
+      getValue: () => state.energySession,
+      getSeries: () => extraHistory.energySession,
+      baselines: {
+        day:   { avg: 1488.0, min: 410.0, max: 2150.0, compliance: 95 },
+        month: { avg: 41760.0, min: 29400.0, max: 54200.0, compliance: 94 },
+        year:  { avg: 446760.0, min: 380000.0, max: 525000.0, compliance: 96 }
+      }
+    }
+  };
+
+  function pushBounded(arr, value, maxLen = 12) {
+    arr.push(value);
+    if (arr.length > maxLen) arr.shift();
+  }
+
+  function computeSeriesStats(series) {
+    if (!series || series.length === 0) return { swing: 0, std: 0, trend: "steady" };
+    let min = Infinity, max = -Infinity, sum = 0;
+    for (const v of series) {
+      if (v < min) min = v;
+      if (v > max) max = v;
+      sum += v;
+    }
+    const mean = sum / series.length;
+    const variance = series.reduce((acc, v) => acc + (v - mean) ** 2, 0) / series.length;
+    const std = Math.sqrt(variance);
+    const swing = max - min;
+    const delta = series.length >= 2 ? series[series.length - 1] - series[0] : 0;
+    const trend = Math.abs(delta) <= std * 0.35 ? "steady" : (delta > 0 ? "rising" : "falling");
+    return { swing, std, trend };
+  }
+
+  function formatParam(val, decimals) {
+    return formatValue(val, decimals);
+  }
+
+  function evaluateParameter(key) {
+    if (key === "seaCondition") {
+      const isModerate = state.seaCondition === "moderate";
+      const transitions = extraHistory.conditionChanges.length;
+      const level = isModerate ? "caution" : "safe";
+      const dangerPct = isModerate ? (transitions >= 2 ? 42 : 28) : 8;
+      const msg = isModerate
+        ? `Elevated monsoon surge (${transitions} recent shift${transitions === 1 ? "" : "s"}). Danger: ${dangerPct}% sediment disturbance.`
+        : "Calm surface flow. Within optimal safe operational window.";
+      return {
+        label: "Surface Condition",
+        valueText: isModerate ? "Moderate" : "Calm",
+        safeText: "Calm (Optimal) / Moderate (Monitor)",
+        level,
+        badge: level === "safe" ? "SAFE" : "CAUTION",
+        dangerPct,
+        fluctText: msg,
+        dmy: {
+          day: "Day: 58% Moderate / 42% Calm",
+          month: "Month: 52% Moderate / 48% Calm",
+          year: "Year: 44% Monsoon / 56% Calm"
+        }
+      };
+    }
+
+    const cfg = PARAM_CONFIG[key];
+    const val = cfg.getValue();
+    const series = cfg.getSeries();
+    const { swing, trend } = computeSeriesStats(series);
+
+    let level = "safe";
+    let dangerPct = 6;
+    let reason = "Within safe limit & stable.";
+
+    const belowSafe = cfg.safeMin !== undefined && val < cfg.safeMin;
+    const aboveSafe = cfg.safeMax !== undefined && val > cfg.safeMax;
+    const belowCaution = cfg.cautionMin !== undefined && val < cfg.cautionMin;
+    const aboveCaution = cfg.cautionMax !== undefined && val > cfg.cautionMax;
+
+    if (belowCaution || aboveCaution) {
+      level = "danger";
+      dangerPct = 78;
+      reason = `Exceeds safe limit (${cfg.safeText}) — high danger risk.`;
+    } else if (belowSafe || aboveSafe) {
+      level = "caution";
+      dangerPct = 44;
+      reason = `Outside safe limit (${cfg.safeText}) — moderate danger.`;
+    }
+
+    if (swing >= cfg.fluctDanger) {
+      level = "danger";
+      dangerPct = Math.max(dangerPct, 74);
+      reason = `High-low fluctuation (±${formatParam(swing, cfg.decimals)} ${cfg.unit}) — ${dangerPct}% danger risk.`;
+    } else if (swing >= cfg.fluctWarn && level !== "danger") {
+      level = level === "safe" ? "caution" : level;
+      dangerPct = Math.max(dangerPct, 38);
+      reason = `Fluctuating highs/lows (${formatParam(swing, cfg.decimals)} ${cfg.unit} swing, ${trend}).`;
+    } else if (level === "safe") {
+      dangerPct = Math.min(18, Math.max(4, Math.round((swing / Math.max(cfg.fluctDanger, 1)) * 20)));
+      reason = `Within safe limit & working normally (${trend}, ${dangerPct}% risk).`;
+    }
+
+    if (key === "energySession") {
+      const projDay = +(state.energySession + (state.waveOutput * 24)).toFixed(0);
+      level = val >= 20 ? "safe" : "caution";
+      dangerPct = val >= 20 ? 5 : 22;
+      reason = `Active yield +${state.waveOutput} mW/h • Est. 24h: ${formatParam(projDay, 0)} mWh.`;
+    }
+
+    const dayLiveAvg = key === "energySession"
+      ? cfg.baselines.day.avg
+      : +((cfg.baselines.day.avg * 0.85) + (val * 0.15)).toFixed(cfg.decimals);
+
+    return {
+      label: cfg.label,
+      valueText: `${formatParam(val, cfg.decimals)} ${cfg.unit}`.trim(),
+      safeText: cfg.safeText,
+      level,
+      badge: level === "safe" ? "SAFE" : (level === "caution" ? "CAUTION" : "DANGER"),
+      dangerPct,
+      fluctText: reason,
+      dmy: {
+        day: `Day avg: ${formatParam(dayLiveAvg, cfg.decimals)} ${cfg.unit}`,
+        month: `Mo avg: ${formatParam(cfg.baselines.month.avg, cfg.decimals)} ${cfg.unit}`,
+        year: `Yr avg: ${formatParam(cfg.baselines.year.avg, cfg.decimals)} ${cfg.unit}`
+      }
+    };
+  }
+
+  function renderReadingBox(elId, analysis) {
+    const box = document.getElementById(elId);
+    if (!box) return;
+    box.className = `ai-reading-box status-${analysis.level}`;
+    box.replaceChildren();
+
+    const header = document.createElement("div");
+    header.className = "ai-box-header";
+
+    const pill = document.createElement("span");
+    pill.className = `ai-pill ${analysis.level}`;
+    pill.textContent = `AI: ${analysis.badge} (${analysis.dangerPct}% risk)`;
+
+    const limit = document.createElement("span");
+    limit.className = "ai-limit-text";
+    limit.textContent = `Safe: ${analysis.safeText}`;
+
+    header.append(pill, limit);
+
+    const fluct = document.createElement("div");
+    fluct.className = "ai-fluct-text";
+    fluct.textContent = analysis.fluctText;
+
+    const dmy = document.createElement("div");
+    dmy.className = "ai-dmy-row";
+    dmy.textContent = `${analysis.dmy.day} • ${analysis.dmy.month} • ${analysis.dmy.year}`;
+
+    box.append(header, fluct, dmy);
+  }
+
+  function renderAiOverview() {
+    const strip = document.getElementById("aiSummaryStrip");
+    const grid = document.getElementById("aiTimeframeGrid");
+    const narrative = document.getElementById("aiNarrative");
+    if (!strip || !grid || !narrative) return;
+
+    const trackedKeys = [
+      "bacteria", "ph", "turb", "temperature",
+      "bacteriaActivity", "waveOutput", "waveHeight", "energySession"
+    ];
+
+    const evals = trackedKeys.map(k => ({ key: k, res: evaluateParameter(k), cfg: PARAM_CONFIG[k] }));
+    const dangerCount = evals.filter(e => e.res.level === "danger").length;
+    const cautionCount = evals.filter(e => e.res.level === "caution").length;
+    const avgRisk = Math.round(evals.reduce((a, e) => a + e.res.dangerPct, 0) / evals.length);
+    const healthScore = Math.max(10, 100 - avgRisk);
+
+    const tfLabel = activeTimeframe === "day" ? "Whole Day (24h)" : (activeTimeframe === "month" ? "Month (30d)" : "Year (12m)");
+
+    const summaryCards = [
+      { k: "River Health Index", v: `${healthScore}/100`, s: `Live risk avg: ${avgRisk}% across parameters` },
+      { k: "Active Alerts", v: `${dangerCount} Danger • ${cautionCount} Caution`, s: dangerCount > 0 ? "Immediate attention advised" : "Bio-barrier operating steadily" },
+      { k: `Energy (${tfLabel})`, v: `${formatParam(PARAM_CONFIG.energySession.baselines[activeTimeframe].avg, 0)} mWh`, s: `Avg power: ${PARAM_CONFIG.waveOutput.baselines[activeTimeframe].avg} mW` },
+      { k: `Bacteria (${tfLabel})`, v: `${formatParam(PARAM_CONFIG.bacteria.baselines[activeTimeframe].avg, 0)} CFU/mL`, s: `${PARAM_CONFIG.bacteria.baselines[activeTimeframe].compliance}% time within safe limit` }
+    ];
+
+    strip.replaceChildren();
+    summaryCards.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "ai-summary-item";
+      const k = document.createElement("div"); k.className = "k"; k.textContent = item.k;
+      const v = document.createElement("div"); v.className = "v"; v.textContent = item.v;
+      const s = document.createElement("div"); s.className = "s"; s.textContent = item.s;
+      card.append(k, v, s);
+      strip.appendChild(card);
+    });
+
+    grid.replaceChildren();
+    evals.forEach(({ key, res, cfg }) => {
+      const b = cfg.baselines[activeTimeframe];
+      const liveBlendedAvg = (activeTimeframe === "day" && key !== "energySession")
+        ? +((b.avg * 0.85) + (cfg.getValue() * 0.15)).toFixed(cfg.decimals)
+        : b.avg;
+
+      const card = document.createElement("div");
+      card.className = "ai-tf-card";
+
+      const top = document.createElement("div");
+      top.className = "ai-tf-card-top";
+      const name = document.createElement("span");
+      name.className = "ai-tf-card-name";
+      name.textContent = cfg.label;
+      const pill = document.createElement("span");
+      pill.className = `ai-pill ${res.level}`;
+      pill.textContent = res.badge;
+      top.append(name, pill);
+
+      const avg = document.createElement("div");
+      avg.className = "ai-tf-card-avg";
+      avg.textContent = `${formatParam(liveBlendedAvg, cfg.decimals)} ${cfg.unit}`;
+
+      const meta = document.createElement("div");
+      meta.className = "ai-tf-card-meta";
+      meta.textContent = `Range: ${formatParam(b.min, cfg.decimals)} – ${formatParam(b.max, cfg.decimals)} ${cfg.unit} • Safe limit: ${cfg.safeText} (${b.compliance}% safe)`;
+
+      card.append(top, avg, meta);
+      grid.appendChild(card);
+    });
+
+    const bac = evaluateParameter("bacteria");
+    const ph = evaluateParameter("ph");
+    const turb = evaluateParameter("turb");
+    const wave = evaluateParameter("waveOutput");
+    narrative.textContent =
+      `AI ${tfLabel} Assessment: Bacteria is currently ${bac.valueText} (${bac.badge}, ${bac.dangerPct}% risk — ${bac.fluctText}). ` +
+      `Water pH is ${ph.valueText} (${ph.badge}) and Turbidity is ${turb.valueText} (${turb.badge}). ` +
+      `Wave energy system is generating ${wave.valueText} with ${state.waveBattery}% battery reserve under ${state.seaCondition === "moderate" ? "Moderate (Monsoon)" : "Calm (Normal)"} surface conditions.`;
+  }
+
+  function updateAllAiAnalysis() {
+    if (!isAiMode) return;
+
+    renderReadingBox("aiBoxBacteria", evaluateParameter("bacteria"));
+    renderReadingBox("aiBoxPh", evaluateParameter("ph"));
+    renderReadingBox("aiBoxTurb", evaluateParameter("turb"));
+    renderReadingBox("aiBoxSeaCondition", evaluateParameter("seaCondition"));
+    renderReadingBox("aiBoxSeaOutput", evaluateParameter("waveOutput"));
+    renderReadingBox("aiBoxWaveOutput", evaluateParameter("waveOutput"));
+    renderReadingBox("aiBoxWaveBattery", evaluateParameter("waveBattery"));
+    renderReadingBox("aiBoxWaveHeight", evaluateParameter("waveHeight"));
+    renderReadingBox("aiBoxEnergySession", evaluateParameter("energySession"));
+    renderReadingBox("aiBoxLivePh", evaluateParameter("ph"));
+    renderReadingBox("aiBoxTemperature", evaluateParameter("temperature"));
+    renderReadingBox("aiBoxLiveTurb", evaluateParameter("turb"));
+    renderReadingBox("aiBoxBacteriaActivity", evaluateParameter("bacteriaActivity"));
+
+    renderAiOverview();
+  }
+
+  window.onRiverShieldUpdate = function () {
+    pushBounded(extraHistory.temperature, state.temperature);
+    pushBounded(extraHistory.bacteriaActivity, state.bacteriaActivity);
+    pushBounded(extraHistory.waveOutput, state.waveOutput);
+    pushBounded(extraHistory.waveBattery, state.waveBattery);
+    pushBounded(extraHistory.waveHeight, state.waveHeight);
+    pushBounded(extraHistory.energySession, state.energySession);
+    pushBounded(extraHistory.seaPowerOutput, state.seaPowerOutput);
+
+    if (state.seaCondition !== prevCondition) {
+      prevCondition = state.seaCondition;
+      pushBounded(extraHistory.conditionChanges, Date.now(), 6);
+    }
+
+    if (isAiMode) {
+      updateAllAiAnalysis();
+    }
+  };
+
+  /* AI Mode Toggle Button (Right side of About Us) */
+  const aiModeToggle = document.getElementById("aiModeToggle");
+  const aiModeIndicator = document.getElementById("aiModeIndicator");
+  const aiToast = document.getElementById("aiToast");
+  const aiToastText = document.getElementById("aiToastText");
+  const aiToastJump = document.getElementById("aiToastJump");
+  const aiChatStatusText = document.getElementById("aiChatStatusText");
+
+  function setAiMode(enabled, showToast = false) {
+    isAiMode = Boolean(enabled);
+    document.body.classList.toggle("ai-mode", isAiMode);
+    aiModeToggle.setAttribute("aria-pressed", String(isAiMode));
+    aiModeIndicator.textContent = isAiMode ? "ON" : "OFF";
+
+    if (aiChatStatusText) {
+      aiChatStatusText.textContent = isAiMode
+        ? "AI Mode ON • Full Day/Month/Year & Safe-Limit active"
+        : "Smart help • Live data & safe-limit aware";
+    }
+
+    if (isAiMode) {
+      updateAllAiAnalysis();
+      if (showToast && aiToast) {
+        aiToastText.textContent = "AI Mode is ON — Live safe-limit & Day/Month/Year analysis active.";
+        aiToastJump.hidden = false;
+        aiToast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => aiToast.classList.remove("visible"), 5000);
+      }
+    } else if (aiToast) {
+      aiToast.classList.remove("visible");
+    }
+
+    requestAnimationFrame(redraw);
+  }
+
+  aiModeToggle.addEventListener("click", () => {
+    setAiMode(!isAiMode, true);
+  });
+
+  if (aiToastJump) {
+    aiToastJump.addEventListener("click", () => {
+      aiToast.classList.remove("visible");
+      const overview = document.getElementById("aiOverviewPanel");
+      if (overview) overview.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  document.querySelectorAll(".ai-tf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTimeframe = btn.dataset.aiTf || "day";
+      document.querySelectorAll(".ai-tf-btn").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderAiOverview();
+    });
+  });
+
+  /* Bottom-Right AI Chatbot */
+  const chatLauncher = document.getElementById("aiChatLauncher");
+  const chatWindow = document.getElementById("aiChatWindow");
+  const chatClose = document.getElementById("aiChatClose");
+  const chatMessages = document.getElementById("aiChatMessages");
+  const chatForm = document.getElementById("aiChatForm");
+  const chatInput = document.getElementById("aiChatInput");
+
+  function appendChatMessage(sender, text) {
+    const bubble = document.createElement("div");
+    bubble.className = `ai-msg ${sender}`;
+    bubble.textContent = text;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function buildChatbotReply(rawQuery) {
+    const q = rawQuery.toLowerCase().trim();
+
+    if (/(turn on|enable|activate|start).*ai mode/.test(q)) {
+      if (!isAiMode) setAiMode(true, false);
+      return "AI Mode is now ON! Every parameter reading now displays its Safe Limit, fluctuation danger risk, and Day/Month/Year averages on the right side.";
+    }
+    if (/(turn off|disable|stop).*ai mode/.test(q)) {
+      if (isAiMode) setAiMode(false, false);
+      return "AI Mode is now OFF. The website is back to Normal Mode.";
+    }
+
+    if (q.includes("bacteria") || q.includes("microb") || q.includes("activity")) {
+      const bac = evaluateParameter("bacteria");
+      const act = evaluateParameter("bacteriaActivity");
+      return `Bacteria Analysis:\n• Bacteria Level: ${bac.valueText} (${bac.badge}, ${bac.dangerPct}% danger risk)\n  Safe Limit: ${bac.safeText}\n  Assessment: ${bac.fluctText}\n  ${bac.dmy.day} | ${bac.dmy.month} | ${bac.dmy.year}\n• Bacteria Activity: ${act.valueText} (${act.badge}, Safe: ${act.safeText})`;
+    }
+
+    if (q.includes("ph") || q.includes("acid") || q.includes("alkal")) {
+      const ph = evaluateParameter("ph");
+      return `Water pH Analysis:\n• Current pH: ${ph.valueText} (${ph.badge}, ${ph.dangerPct}% risk)\n• Safe Limit: ${ph.safeText}\n• Fluctuation: ${ph.fluctText}\n• ${ph.dmy.day} | ${ph.dmy.month} | ${ph.dmy.year}`;
+    }
+
+    if (q.includes("turbid") || q.includes("cloud") || q.includes("clarity")) {
+      const turb = evaluateParameter("turb");
+      return `Turbidity Analysis:\n• Current Turbidity: ${turb.valueText} (${turb.badge}, ${turb.dangerPct}% risk)\n• Safe Limit: ${turb.safeText}\n• Assessment: ${turb.fluctText}\n• ${turb.dmy.day} | ${turb.dmy.month} | ${turb.dmy.year}`;
+    }
+
+    if (q.includes("temp")) {
+      const t = evaluateParameter("temperature");
+      return `Water Temperature Analysis:\n• Current: ${t.valueText} (${t.badge}, ${t.dangerPct}% risk)\n• Safe Limit: ${t.safeText}\n• ${t.fluctText}\n• ${t.dmy.day} | ${t.dmy.month} | ${t.dmy.year}`;
+    }
+
+    if (q.includes("energy") || q.includes("power") || q.includes("output") || q.includes("wave") || q.includes("battery")) {
+      const wo = evaluateParameter("waveOutput");
+      const wh = evaluateParameter("waveHeight");
+      const bat = evaluateParameter("waveBattery");
+      const es = evaluateParameter("energySession");
+      return `Wave Energy & Power Analysis:\n• Power Output: ${wo.valueText} (${wo.badge}, Safe: ${wo.safeText})\n• Wave Height: ${wh.valueText} (${wh.badge}, Safe: ${wh.safeText})\n• Battery: ${bat.valueText} (${bat.badge}, Safe: ${bat.safeText})\n• Session Energy: ${es.valueText} (${es.fluctText})\n• Historical Energy Avg — Day: 1,488 mWh | Month: 41,760 mWh | Year: 446,760 mWh`;
+    }
+
+    if (q.includes("day") || q.includes("month") || q.includes("year") || q.includes("history") || q.includes("trend")) {
+      return `Whole Day / Month / Year Summary:\n• Bacteria Level — Day: 80,800 | Month: 77,900 | Year: 74,200 CFU/mL\n• Water pH — Day: 7.2 | Month: 7.3 | Year: 7.4 pH\n• Turbidity — Day: 68 | Month: 79 | Year: 71 NTU\n• Temperature — Day: 24.1 | Month: 23.6 | Year: 22.8 °C\n• Wave Power — Day: 62 | Month: 58 | Year: 51 mW\nTip: Turn on AI Mode (next to About Us) to interactively switch Day, Month & Year views across all parameters.`;
+    }
+
+    if (q.includes("safe") || q.includes("limit") || q.includes("danger") || q.includes("risk") || q.includes("status") || q.includes("river") || q.includes("how")) {
+      const bac = evaluateParameter("bacteria");
+      const ph = evaluateParameter("ph");
+      const turb = evaluateParameter("turb");
+      const temp = evaluateParameter("temperature");
+      const wo = evaluateParameter("waveOutput");
+      return `Live RiverShield Safety Report:\n• Bacteria: ${bac.valueText} — ${bac.badge} (${bac.dangerPct}% risk, Safe ${bac.safeText})\n• Water pH: ${ph.valueText} — ${ph.badge} (Safe ${ph.safeText})\n• Turbidity: ${turb.valueText} — ${turb.badge} (Safe ${turb.safeText})\n• Temperature: ${temp.valueText} — ${temp.badge} (Safe ${temp.safeText})\n• Wave Power: ${wo.valueText} — ${wo.badge} | Battery: ${state.waveBattery}%\n• Surface: ${state.seaCondition === "moderate" ? "Moderate (Monsoon)" : "Calm (Normal)"}`;
+    }
+
+    if (q.includes("location") || q.includes("map") || q.includes("coord") || q.includes("where")) {
+      return `Project Signal Location: ${state.lat.toFixed(6)}°, ${state.lon.toFixed(6)}° (Yamuna River monitoring corridor). You can switch between Default and Satellite views on the Project Trace Map.`;
+    }
+
+    if (q.includes("about") || q.includes("team") || q.includes("who") || q.includes("help")) {
+      return `I'm the RiverShield AI Assistant! You can ask me about:\n1. Live River Status & Safety Report\n2. Bacteria Level, pH, Turbidity, or Temperature safe limits & fluctuation danger\n3. Wave Power Output, Wave Height, Battery & Energy Session\n4. Whole Day, Month, and Year data analysis\n5. Turning AI Mode ON or OFF`;
+    }
+
+    const bac = evaluateParameter("bacteria");
+    const wo = evaluateParameter("waveOutput");
+    return `Here is a quick snapshot:\n• Bacteria: ${bac.valueText} (${bac.badge}, ${bac.dangerPct}% risk)\n• pH: ${state.ph.toFixed(1)} | Turbidity: ${state.turb} NTU | Temp: ${state.temperature.toFixed(1)} °C\n• Wave Power: ${wo.valueText} | Battery: ${state.waveBattery}%\nAsk me about "bacteria danger", "day/month/year data", "energy output", or "turn on AI mode"!`;
+  }
+
+  function openChatbot() {
+    chatLauncher.hidden = true;
+    chatLauncher.setAttribute("aria-expanded", "true");
+    chatWindow.hidden = false;
+    if (chatMessages.children.length === 0) {
+      appendChatMessage(
+        "bot",
+        "Hello! I'm RiverShield AI Assistant. Ask me about live river safety limits, bacteria fluctuations, wave energy output, or Day / Month / Year data!"
+      );
+    }
+    chatInput.focus();
+  }
+
+  function closeChatbot() {
+    chatWindow.hidden = true;
+    chatLauncher.hidden = false;
+    chatLauncher.setAttribute("aria-expanded", "false");
+    chatLauncher.focus();
+  }
+
+  chatLauncher.addEventListener("click", openChatbot);
+  chatClose.addEventListener("click", closeChatbot);
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !chatWindow.hidden) {
+      closeChatbot();
+    }
+  });
+
+  function submitChatPrompt(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    appendChatMessage("user", trimmed);
+    const reply = buildChatbotReply(trimmed);
+    setTimeout(() => appendChatMessage("bot", reply), 120);
+  }
+
+  chatForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const val = chatInput.value;
+    chatInput.value = "";
+    submitChatPrompt(val);
+  });
+
+  document.querySelectorAll(".ai-chat-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      submitChatPrompt(chip.dataset.prompt || chip.textContent);
+    });
+  });
+})();
+</script>
+</body>
+</html>

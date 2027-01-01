@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us — Innovation Wallha | RiverShield</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Syne for distinct editorial display & Plus Jakarta Sans for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="icoh.png">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deep: {
+                            base: '#080d1a',
+                            surface: '#0f172a',
+                            card: '#141e33',
+                            border: '#233354',
+                            hover: '#1b2845'
+                        },
+                        sea: {
+                            accent: '#38bdf8',
+                            teal: '#2dd4bf',
+                            light: '#f1f5f9',
+                            muted: '#94a3b8',
+                            foam: '#e2e8f0'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Syne', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #080d1a;
+            color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 60%),
+                              radial-gradient(circle at 85% 60%, rgba(45, 212, 191, 0.04) 0%, transparent 50%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle organic noise texture overlay for tactile, non-AI feel */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Natural, crafted human card design */
+        .member-card {
+            background: #101a2e;
+            border: 1px solid #1e2d4a;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.5), 0 0 20px -4px rgba(56, 189, 248, 0.15);
+        }
+
+        /* Back Button Interaction */
+        .back-btn {
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .back-btn:hover {
+            background-color: #1e2d4a;
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-sea-accent selection:text-deep-base">
+
+    <!-- Subtle texture overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Top Bar with Back Button Only -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-6 pt-8 sm:pt-10">
+        <a href="https://river-shield.netlify.app/" class="back-btn inline-flex items-center gap-2.5 px-4 py-2 rounded-lg bg-deep-surface/80 text-sea-muted text-sm font-medium tracking-wide backdrop-blur-md">
+            <i class="fa-solid fa-arrow-left text-xs transition-transform duration-200 group-hover:-translate-x-1"></i>
+            <span>Back</span>
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-5xl mx-auto px-6 py-12 flex-grow flex flex-col justify-center">
+        
+        <!-- Header Section -->
+        <section class="text-center mb-16 sm:mb-20">
+            <p class="text-xs font-semibold tracking-[0.25em] text-sea-teal uppercase mb-3">Behind The Solution</p>
+            
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold font-display text-white tracking-tight leading-tight mb-5">
+                About Team <br class="sm:hidden" />
+                <span class="relative inline-block text-white">
+                    Innovation Wallha
+                    <!-- Custom Handcrafted Wave Underline SVG -->
+                    <svg class="absolute -bottom-2 left-0 w-full h-3 overflow-visible" viewBox="0 0 280 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="N 2 8 C 45 2, 90 12, 135 7 C 180 2, 230 12, 278 6" stroke="url(#sea-gradient)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="sea-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#2dd4bf" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+            </h1>
+            
+            <p class="max-w-xl mx-auto text-sea-muted text-sm sm:text-base font-normal leading-relaxed">
+                Dedicated developers and innovators building sustainable technology solutions for ocean protection under the <span class="text-slate-200 font-medium">RiverShield</span> initiative.
+            </p>
+        </section>
+
+        <!-- Team Section -->
+        <section class="mb-16">
+            <div class="flex items-center justify-between mb-8 pb-3 border-b border-deep-border/60">
+                <h2 class="text-lg font-bold font-display text-white tracking-wide uppercase text-xs sm:text-sm text-sea-teal">Team Members</h2>
+                <span class="text-xs text-sea-muted font-mono">02 Contributors</span>
+            </div>
+
+            <!-- Team Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-2xl mx-auto">
+                
+                <!-- Member 1: Prashant Singh -->
+                <div class="member-card rounded-xl p-6 flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-full bg-deep-surface border border-deep-border flex items-center justify-center text-sea-accent text-2xl mb-4 shadow-inner">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-white tracking-wide">Prashant Singh</h3>
+                </div>
+
+                <!-- Member 2: Atulya Karan -->
+                <div class="member-card rounded-xl p-6 flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-full bg-deep-surface border border-deep-border flex items-center justify-center text-sea-accent text-2xl mb-4 shadow-inner">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-white tracking-wide">Atulya Karan</h3>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Mentor Section -->
+        <section class="max-w-md mx-auto w-full">
+            <div class="flex items-center justify-between mb-6 pb-2 border-b border-deep-border/60">
+                <h2 class="text-xs sm:text-sm font-bold font-display text-sea-teal tracking-wide uppercase">Mentor</h2>
+                <span class="text-xs text-sea-muted font-mono">Mentor</span>
+            </div>
+
+            <!-- Mentor Card -->
+            <div class="member-card rounded-xl p-6 flex flex-col items-center text-center">
+                <div class="w-20 h-20 rounded-full bg-deep-surface border-2 border-sea-teal/30 flex items-center justify-center text-sea-teal text-3xl mb-4 shadow-inner">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white tracking-wide">Mr Deepak Sah</h3>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimalist Footer -->
+    <footer class="relative z-10 py-6 border-t border-deep-border/40 text-center text-xs text-sea-muted">
+        <p class="tracking-wider">RiverShield &bull; Team Innovation Wallha</p>
+    </footer>
+
+</body>
+</html>

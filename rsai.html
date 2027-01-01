@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RiverShield | AI Intelligence Demonstration</title>
+<style>
+:root{--bg:#071a22;--panel:#102832;--panel2:#14333d;--line:#244650;--text:#e8f5f4;--muted:#9bb7bb;--teal:#35d0bd;--blue:#65b9f3;--amber:#ffbf69;--red:#ff7777;--green:#55d6a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#123d48 0,transparent 32%),linear-gradient(150deg,#071a22,#091f29 60%,#0b2931);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+.wrap{max-width:1400px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;background:#164c54;display:grid;place-items:center;font-size:24px}.brand h1{margin:0;font-size:22px;letter-spacing:-.5px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.pill{padding:7px 11px;border:1px solid #27635e;background:#103b3c;color:#7ff0d9;border-radius:30px;font-size:11px;font-weight:800}.hero{margin:22px 0;padding:23px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(110deg,rgba(20,70,77,.92),rgba(15,43,54,.9));display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--teal);font-weight:900}.hero h2{margin:7px 0;font-size:clamp(24px,4vw,36px);line-height:1.12}.hero p{margin:0;color:#b4cccf;max-width:730px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid #32716d;background:#174b50;color:#eafffc;padding:11px 15px;border-radius:11px;font-weight:800;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#159b91,#27bda9);border:0;color:#062c2e}.btn.warning{border-color:#9d6633;background:#573b24;color:#ffe1b6}.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{padding:11px 14px;border:1px solid #6d5835;background:#2b281f;color:#f4d8a8;border-radius:12px;font-size:12px;margin-bottom:18px}
+.section{margin:22px 0 11px;display:flex;align-items:end;justify-content:space-between;gap:12px}.section h3{margin:0;font-size:16px}.section span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(150deg,#112d37,#0e2630);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.metric-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.metric-name{font-size:11px;color:#a9c4c7;font-weight:850;letter-spacing:.6px;text-transform:uppercase}.ico{font-size:18px}.value{font-size:26px;font-weight:850;letter-spacing:-.7px;margin:9px 0 2px}.unit{font-size:11px;color:var(--muted);font-weight:600}.status{font-size:9px;font-weight:900;letter-spacing:.5px;padding:4px 7px;border-radius:20px;background:#183e37;color:#8cf0bd}.status.warn{background:#49391f;color:#ffd18d}.status.bad{background:#4c292d;color:#ffaaaa}.sub{font-size:10px;color:var(--muted);margin-top:8px}.bar{height:5px;background:#24434b;border-radius:8px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:40%;border-radius:8px}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:13px}.panel{background:linear-gradient(150deg,#112d37,#0d252f);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.panel h3{font-size:14px;margin:0 0 4px}.muted{color:var(--muted);font-size:11px}.feed{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0}.feed strong{font-size:13px}.feed-list{display:grid;gap:8px;max-height:250px;overflow:auto}.feed-row{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;background:#0b222b;border:1px solid #1e3b45;padding:9px 10px;border-radius:10px;font-size:11px}.feed-row time{color:var(--muted)}.feed-row b{color:#dffaf5}.feed-row em{font-style:normal;color:var(--teal)}
+.result{background:#0b222b;border:1px solid #21444c;border-radius:13px;padding:13px;margin-top:12px}.result strong{display:block;margin-bottom:5px}.result p{margin:0;color:#b9d0d2;font-size:12px}.result .tag{display:inline-block;font-size:9px;font-weight:900;padding:4px 7px;border-radius:20px;margin-bottom:7px;background:#1b4740;color:#8ef0c1}.result .tag.warn{background:#4b3921;color:#ffd18d}.result .tag.bad{background:#4b292d;color:#ffaaaa}
+canvas{width:100%;height:190px;display:block;margin-top:10px}.model-steps{display:grid;gap:8px;margin-top:12px}.step{display:flex;gap:10px;padding:10px;background:#0b222b;border-radius:10px;border:1px solid #1d3b45}.num{width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:#15534f;color:#9ff6e7;display:grid;place-items:center;font-weight:900;font-size:11px}.step b{display:block;font-size:11px}.step small{color:var(--muted);font-size:10px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.chat{display:flex;flex-direction:column;min-height:350px}.messages{flex:1;min-height:230px;max-height:310px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}.msg{max-width:90%;padding:9px 11px;border-radius:12px;font-size:11px;white-space:pre-wrap}.msg.bot{background:#183a42;border:1px solid #2a5159;align-self:flex-start}.msg.user{background:#176b68;align-self:flex-end}.chat-form{display:flex;gap:7px}.chat-form input{flex:1;min-width:0;background:#081f28;border:1px solid #2b4d56;border-radius:10px;padding:10px;color:white;outline:none}.chat-form button{padding:9px 12px}
+.footer{color:#75969b;font-size:10px;text-align:center;margin:25px 0 4px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:15px}.grid{grid-template-columns:1fr 1fr}.value{font-size:22px}.feed-row{grid-template-columns:68px 1fr}.feed-row em{grid-column:2}.hero{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="brand"><div class="logo">🌊</div><div><h1>RiverShield <span style="color:var(--teal)">AI</span></h1><p>Intelligent River Health & Energy Monitoring</p></div></div>
+  <div class="pill" id="connection">● DATA STREAM ACTIVE</div>
+ </div>
+ <section class="hero">
+  <div><div class="eyebrow">AI INTELLIGENCE DEMONSTRATION</div><h2>From river readings to early warnings.</h2><p>Observe incoming RiverShield parameters, detect unusual patterns, estimate the next reading and ask the assistant to explain the result.</p></div>
+  <div class="actions"><button class="btn" id="pauseBtn">Pause feed</button><button class="btn primary" id="scenarioBtn">▶ Run pollution scenario</button><button class="btn" id="resetBtn">Reset demonstration</button></div>
+ </section>
+ <div class="note"><b>Exhibition data notice:</b> This standalone page generates clearly labelled demonstration data. It is not connected to physical sensors. The forecasting model is trained in-browser on generated historical examples; its predictions demonstrate the method, not verified Yamuna forecasts. Parameter limits shown here are illustrative and should not be treated as official water-safety standards.</div>
+
+ <div class="section"><h3>Incoming RiverShield data</h3><span>Auto-refreshing demonstration stream · <span id="lastUpdate">waiting…</span></span></div>
+ <div class="grid" id="metrics"></div>
+
+ <div class="two" style="margin-top:14px">
+  <section class="panel">
+   <h3>Live data stream</h3><div class="muted">Each update is added to the incoming data history.</div>
+   <div class="feed"><strong id="feedState">Receiving demonstration packets</strong><span class="pill" id="packetCount">0 packets</span></div>
+   <div class="feed-list" id="feedList"></div>
+  </section>
+  <section class="panel">
+   <h3>AI model decision process</h3><div class="muted">What happens between input and output</div>
+   <div class="model-steps">
+    <div class="step"><span class="num">1</span><div><b>Input</b><small>Latest readings and recent historical observations enter the model.</small></div></div>
+    <div class="step"><span class="num">2</span><div><b>Pattern recognition</b><small>Rolling statistics and a trained linear trend model check for unusual changes.</small></div></div>
+    <div class="step"><span class="num">3</span><div><b>Prediction</b><small>The model estimates the next value from the recent trend.</small></div></div>
+    <div class="step"><span class="num">4</span><div><b>Output</b><small>RiverShield displays anomaly alerts, forecasts and an explanation.</small></div></div>
+   </div>
+   <div class="result" id="decision"><span class="tag">MODEL READY</span><strong>Waiting for incoming readings</strong><p>The model will evaluate the stream as data arrives.</p></div>
+  </section>
+ </div>
+
+ <div class="section"><h3>AI recognition & prediction</h3><span>Live analysis of the bacteria indicator</span></div>
+ <div class="two">
+  <section class="panel">
+   <h3>Bacteria indicator trend</h3><div class="muted">Recent input observations and model forecast · CFU/mL</div>
+   <canvas id="trendChart" width="900" height="260"></canvas>
+   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">
+    <div class="card"><div class="metric-name">Model prediction</div><div class="value" id="prediction">—</div><div class="unit">Estimated next reading · CFU/mL</div></div>
+    <div class="card"><div class="metric-name">Anomaly score</div><div class="value" id="anomalyScore">—</div><div class="unit">Standard deviations from baseline</div></div>
+   </div>
+  </section>
+  <section class="panel">
+   <h3>AI explanation</h3><div class="muted">A readable summary of the model's latest decision</div>
+   <div class="result" id="explanation"><span class="tag">ANALYSING</span><strong>Collecting baseline readings</strong><p>Once sufficient observations arrive, the model will report whether the latest reading is unusual and provide a trend estimate.</p></div>
+   <div class="controls"><button class="btn primary" id="explainBtn">Explain latest result</button></div>
+   <div class="result"><strong>Rule-based alert vs trained model</strong><p><b>Rule-based:</b> compares a reading with a fixed configured threshold. <b>Model-based:</b> learns a trend from historical examples and checks whether a new observation differs from its learned baseline. This demo uses both and labels them separately.</p></div>
+  </section>
+ </div>
+
+ <div class="section"><h3>RiverShield AI Assistant</h3><span>Answers using the current dashboard data</span></div>
+ <section class="panel chat">
+  <h3>Ask about the readings, alert or prediction</h3><div class="muted">This is a local context-aware demo assistant, not a cloud LLM.</div>
+  <div class="messages" id="messages"><div class="msg bot">Hello! I can explain the latest readings, the anomaly alert, the bacteria trend prediction or the difference between rules and the trained model.</div></div>
+  <div class="controls" style="margin:0 0 9px"><button class="btn chatQuick" data-q="Explain the latest AI result">Explain latest result</button><button class="btn chatQuick" data-q="What does the model predict?">What is predicted?</button><button class="btn chatQuick" data-q="Which readings are unusual?">Unusual readings</button></div>
+  <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask RiverShield AI…" autocomplete="off"><button class="btn primary" type="submit">Send</button></form>
+ </section>
+ <div class="footer">RiverShield · AI demonstration dashboard · Sample data is clearly identified</div>
+</div>
+<script>
+const fields=[
+ {id:'bacteria',name:'Bacteria level',unit:'CFU/mL',icon:'🦠',start:82400,step:700,limit:90000},
+ {id:'ph',name:'Water pH',unit:'pH',icon:'⚗️',start:7.2,step:.04,limit:8.5},
+ {id:'turb',name:'Turbidity',unit:'NTU',icon:'💧',start:65,step:2,limit:100},
+ {id:'temperature',name:'Temperature',unit:'°C',icon:'🌡️',start:24.5,step:.2,limit:30},
+ {id:'bacteriaActivity',name:'Bacteria activity',unit:'%',icon:'🧫',start:74,step:1.2,limit:85},
+ {id:'waveOutput',name:'Wave power output',unit:'mW',icon:'⚡',start:80,step:3,limit:120},
+ {id:'waveBattery',name:'Wave battery',unit:'%',icon:'🔋',start:98,step:.2,limit:100},
+ {id:'waveHeight',name:'Wave height',unit:'m',icon:'🌊',start:.18,step:.01,limit:.3},
+ {id:'energySession',name:'Session energy',unit:'mWh',icon:'🔌',start:38.6,step:.8,limit:100},
+ {id:'seaPowerOutput',name:'Sea power output',unit:'mW',icon:'〰️',start:80,step:3,limit:120},
+ {id:'battery',name:'System battery',unit:'%',icon:'🔋',start:98,step:.1,limit:100}
+];
+let data={},history=[],packet=0,paused=false,scenario=false,scenarioTicks=0,lastAnalysis=null;
+fields.forEach(f=>data[f.id]=f.start);
+const $=id=>document.getElementById(id);
+const fmt=(v,id)=>id==='bacteria'?Math.round(v).toLocaleString('en-IN'):id==='energySession'?v.toFixed(1):id==='ph'||id==='temperature'?v.toFixed(1):id==='waveHeight'?v.toFixed(2):Math.round(v*10)/10;
+function makeHistory(){
+ let h=[];for(let i=0;i<40;i++){let t=i/4;h.push(82400+Math.sin(t)*1100+i*25+(Math.random()-.5)*500)}return h;
+}
+let bacteriaHistory=makeHistory();
+function trainLinearModel(series){
+ const n=series.length, xs=series.map((_,i)=>i), mx=xs.reduce((a,b)=>a+b,0)/n, my=series.reduce((a,b)=>a+b,0)/n;
+ let num=0,den=0;for(let i=0;i<n;i++){num+=(xs[i]-mx)*(series[i]-my);den+=(xs[i]-mx)**2}
+ const slope=den?num/den:0,intercept=my-slope*mx;
+ const residuals=series.map((v,i)=>v-(intercept+slope*i));
+ const mean=residuals.reduce((a,b)=>a+b,0)/n;
+ const sd=Math.sqrt(residuals.reduce((a,b)=>a+(b-mean)**2,0)/n)||1;
+ return {predict:intercept+slope*n,slope,mean,sd};
+}
+function analyze(){
+ const model=trainLinearModel(bacteriaHistory.slice(-24));
+ const current=data.bacteria, residual=current-(model.predict-model.slope);
+ const baseline=bacteriaHistory.slice(-24),avg=baseline.reduce((a,b)=>a+b,0)/baseline.length;
+ const sd=Math.sqrt(baseline.reduce((a,b)=>a+(b-avg)**2,0)/baseline.length)||1;
+ const z=Math.abs(current-avg)/sd;
+ const trend=model.slope>180?'rising':model.slope< -180?'falling':'stable';
+ const anomalous=z>2.6;
+ const pred=Math.max(0,model.predict);
+ lastAnalysis={model,pred,z,avg,trend,anomalous,current};
+ $('prediction').textContent=Math.round(pred).toLocaleString('en-IN');
+ $('anomalyScore').textContent=z.toFixed(2)+'σ';
+ const decision=$('decision'),exp=$('explanation');
+ const tag=anomalous?'bad':trend==='rising'?'warn':'';
+ const title=anomalous?'Unusual bacteria reading detected':trend==='rising'?'Increasing bacteria trend recognised':'No strong unusual pattern detected';
+ const desc=anomalous?`Latest value ${Math.round(current).toLocaleString('en-IN')} CFU/mL differs substantially from its learned recent baseline (${Math.round(avg).toLocaleString('en-IN')}).`: `The learned trend is ${trend}. The model estimates the next reading near ${Math.round(pred).toLocaleString('en-IN')} CFU/mL.`;
+ decision.innerHTML=`<span class="tag ${tag}">${anomalous?'ANOMALY FLAG':'PATTERN ANALYSIS'}</span><strong>${title}</strong><p>${desc}</p>`;
+ exp.innerHTML=`<span class="tag ${tag}">${anomalous?'UNUSUAL PATTERN':'TREND: '+trend.toUpperCase()}</span><strong>${title}</strong><p>Input: ${Math.round(current).toLocaleString('en-IN')} CFU/mL. Recent baseline average: ${Math.round(avg).toLocaleString('en-IN')} CFU/mL. Anomaly score: ${z.toFixed(2)} standard deviations. Estimated next reading: ${Math.round(pred).toLocaleString('en-IN')} CFU/mL. ${anomalous?'This is a statistical anomaly flag, not proof of contamination.':'No strong anomaly is currently identified.'}</p>`;
+ drawChart();
+}
+function statusFor(f,v){
+ if(f.id==='bacteria'||f.id==='bacteriaActivity'||f.id==='turb')return v>f.limit?'bad':v>f.limit*.85?'warn':'good';
+ if(f.id==='ph')return v<6||v>8.5?'bad':v<6.5||v>8?'warn':'good';
+ if(f.id==='temperature')return v>f.limit?'bad':v>27?'warn':'good';
+ if(f.id==='waveBattery'||f.id==='battery')return v<20?'bad':v<40?'warn':'good';
+ if(f.id==='waveHeight')return v>.3?'warn':'good';
+ return v>f.limit?'warn':'good';
+}
+function renderMetrics(){
+ $('metrics').innerHTML=fields.map(f=>{
+ const v=data[f.id],s=statusFor(f,v),label=s==='bad'?'CHECK':s==='warn'?'WATCH':'NORMAL';
+ return `<article class="card"><div class="metric-head"><span class="metric-name">${f.name}</span><span class="ico">${f.icon}</span></div><div class="metric-head"><div class="value">${fmt(v,f.id)} <span class="unit">${f.unit}</span></div><span class="status ${s==='good'?'':s==='warn'?'warn':'bad'}">${label}</span></div><div class="sub">Incoming demonstration reading</div><div class="bar"><i style="width:${Math.min(100,Math.max(4,v/f.limit*100))}%;background:${s==='bad'?'var(--red)':s==='warn'?'var(--amber)':'var(--teal)'}"></i></div></article>`;
+ }).join('') + `
+ <article class="card"><div class="metric-head"><span class="metric-name">River surface condition</span><span class="ico">🌦️</span></div><div class="value" style="font-size:23px">${scenario?'Pollution scenario':'Moderate / Calm'}</div><div class="sub">Condition label from RiverShield dashboard logic</div></article>
+ <article class="card"><div class="metric-head"><span class="metric-name">Project signal location</span><span class="ico">📍</span></div><div class="value" style="font-size:17px">28.548166° N</div><div class="unit">77.311083° E</div><div class="sub">Yamuna monitoring corridor · configured project coordinates</div></article>`;
+}
+function drawChart(){
+ const c=$('trendChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const vals=bacteriaHistory.slice(-24),pred=lastAnalysis?.pred??vals[vals.length-1],all=[...vals,pred],min=Math.min(...all)-1200,max=Math.max(...all)+1200;
+ ctx.strokeStyle='#294a53';ctx.lineWidth=1;for(let i=0;i<5;i++){let y=15+i*(h-35)/4;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-12,y);ctx.stroke()}
+ const x=i=>40+i*(w-65)/(all.length-1),y=v=>h-18-(v-min)/(max-min)*(h-45);
+ ctx.strokeStyle='#38d4c1';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+ ctx.fillStyle='#38d4c1';vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill()});
+ ctx.setLineDash([7,6]);ctx.strokeStyle='#ffbf69';ctx.beginPath();ctx.moveTo(x(vals.length-1),y(vals[vals.length-1]));ctx.lineTo(x(all.length-1),y(pred));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#a8c5c9';ctx.font='12px sans-serif';ctx.fillText('Observed',45,14);ctx.fillStyle='#ffbf69';ctx.fillText('Forecast',130,14);
+}
+function addFeed(){
+ packet++;const now=new Date();$('lastUpdate').textContent=now.toLocaleTimeString();
+ $('packetCount').textContent=packet+' packets';
+ const row=document.createElement('div');row.className='feed-row';row.innerHTML=`<time>${now.toLocaleTimeString()}</time><b>Packet #${packet}: ${Math.round(data.bacteria).toLocaleString('en-IN')} CFU/mL bacteria</b><em>${scenario?'SCENARIO DATA':'SAMPLE STREAM'}</em>`;
+ $('feedList').prepend(row);while($('feedList').children.length>12)$('feedList').lastChild.remove();
+}
+function tick(){
+ if(paused)return;
+ fields.forEach(f=>{
+  let drift=(Math.random()-.5)*f.step;
+  if(scenario&&scenarioTicks>0){
+   if(f.id==='bacteria')drift=1700+Math.random()*700;
+   if(f.id==='turb')drift=5+Math.random()*3;
+   if(f.id==='ph')drift=-.09-Math.random()*.03;
+   if(f.id==='bacteriaActivity')drift=2+Math.random();
+  }
+  data[f.id]=Math.max(0,data[f.id]+drift);
+ });
+ if(scenario&&scenarioTicks>0){scenarioTicks--;if(scenarioTicks===0)scenario=false;}
+ bacteriaHistory.push(data.bacteria);if(bacteriaHistory.length>60)bacteriaHistory.shift();
+ renderMetrics();addFeed();analyze();
+}
+function runScenario(){
+ scenario=true;scenarioTicks=8;
+ // Immediate step change makes the live anomaly visible to the judges.
+ data.bacteria+=12500;data.turb+=24;data.ph=Math.max(5.8,data.ph-.65);data.bacteriaActivity+=12;
+ bacteriaHistory.push(data.bacteria);renderMetrics();addFeed();analyze();
+ $('feedState').textContent='Pollution-related change introduced into sample stream';
+}
+function reset(){
+ scenario=false;scenarioTicks=0;packet=0;data={};fields.forEach(f=>data[f.id]=f.start);
+ bacteriaHistory=makeHistory();$('feedList').innerHTML='';$('feedState').textContent='Receiving demonstration packets';
+ renderMetrics();addFeed();analyze();
+}
+function assistantReply(q){
+ const a=lastAnalysis||{};const low=q.toLowerCase();
+ if(low.includes('predict')||low.includes('forecast'))return `The model estimates the next bacteria indicator near ${Math.round(a.pred||data.bacteria).toLocaleString('en-IN')} CFU/mL. It fits a linear trend to recent sample observations. This is an estimate, not a guarantee.`;
+ if(low.includes('unusual')||low.includes('anomal')||low.includes('alert'))return a.anomalous?`Yes. The latest bacteria reading is statistically unusual compared with the recent baseline. Its anomaly score is ${a.z.toFixed(2)} standard deviations. This flag identifies a pattern for investigation; it does not prove contamination.`:`The latest reading is not currently far enough from the recent baseline to trigger this demo's anomaly rule. The model sees a ${a.trend||'developing'} trend.`;
+ if(low.includes('why')||low.includes('explain')||low.includes('result'))return $('explanation').innerText;
+ if(low.includes('rule')||low.includes('automation')||low.includes('ai'))return 'A rule-based system checks fixed conditions such as “if value exceeds a set limit, show an alert.” The trained model in this demonstration learns a trend from historical sample readings, estimates the next value and measures how unusual the latest reading is compared with the learned baseline.';
+ if(low.includes('safe')||low.includes('health')||low.includes('river'))return `Current sample readings: pH ${data.ph.toFixed(2)}, turbidity ${data.turb.toFixed(1)} NTU, bacteria ${Math.round(data.bacteria).toLocaleString('en-IN')} CFU/mL and temperature ${data.temperature.toFixed(1)} °C. These dashboard values are demonstration data and require validated thresholds and lab/sensor verification before making real water-safety claims.`;
+ return `I am reading the current RiverShield demo dashboard. Bacteria: ${Math.round(data.bacteria).toLocaleString('en-IN')} CFU/mL; pH: ${data.ph.toFixed(2)}; turbidity: ${data.turb.toFixed(1)} NTU; temperature: ${data.temperature.toFixed(1)} °C. Ask me to explain the latest result, prediction, anomaly or rule-based automation.`;
+}
+function sendChat(q){
+ if(!q.trim())return;const u=document.createElement('div');u.className='msg user';u.textContent=q;$('messages').append(u);
+ const b=document.createElement('div');b.className='msg bot';b.textContent=assistantReply(q);$('messages').append(b);$('messages').scrollTop=$('messages').scrollHeight;
+}
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume feed':'Pause feed';$('feedState').textContent=paused?'Feed paused':'Receiving demonstration packets'};
+$('scenarioBtn').onclick=()=>{paused=false;$('pauseBtn').textContent='Pause feed';runScenario()};
+$('resetBtn').onclick=reset;$('explainBtn').onclick=()=>sendChat('Explain the latest AI result');
+$('chatForm').onsubmit=e=>{e.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''};
+document.querySelectorAll('.chatQuick').forEach(b=>b.onclick=()=>sendChat(b.dataset.q));
+renderMetrics();addFeed();analyze();setInterval(tick,2200);
+</script>
+</body></html>
